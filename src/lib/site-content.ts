@@ -34,6 +34,7 @@ export interface SiteContent {
   how: Head & { sub: string; cta: string; steps: { n: string; title: string; text: string }[] };
   workshop: Head & { text: string; points: { title: string; text: string }[]; place: string; address: string; mapTitle: string; mapOpen: string };
   projects: Head & { text: string; note: string; items: { track: string; title: string; text: string; tint: Tinted['tint']; img?: ProjectShot }[] };
+  classes: Head & { sub: string; hint: string; prev: string; next: string; photo: string; of: string };
   reviews: Head & { sub: string; hint: string; parent: string; items: { name: string; text: string }[] };
   faq: Head & { items: { q: string; a: string }[] };
   final: { title: string; text: string; cta: string; whatsapp: string };
@@ -152,6 +153,16 @@ const ar: SiteContent = {
       { track: 'الأمن السيبراني', title: 'محاكاة شبكة وجهاز دخيل', text: 'الطالب بيبني شبكة لأقسام شركة في Cisco Packet Tracer، ويتتبع جهاز دخيل بيحاول يوصل لباقي الأجهزة.', tint: 'mint', img: 'cyberNetwork' },
       { track: 'تطوير الألعاب', title: 'لعبة سفينة الفضاء', text: 'سفينة بتتحرك في كل الاتجاهات، وبتطلق الليزر على الكويكبات، وتجمع درع حماية، ومعاها 3 أرواح.', tint: 'yellow', img: 'gameShield' },
     ],
+  },
+  classes: {
+    kicker: 'من حصصنا',
+    title: 'من داخل حصصنا',
+    sub: 'أطفال بيبنوا ألعابهم ومشاريعهم بنفسهم، ويعرضوها قدّام الأهل والزملاء، ويستلموا شهاداتهم في آخر المستوى.',
+    hint: 'اسحب الصورة أو دوس على الأسهم',
+    prev: 'الصورة السابقة',
+    next: 'الصورة التالية',
+    photo: 'صورة',
+    of: 'من',
   },
   reviews: {
     kicker: 'آراء أولياء الأمور',
@@ -354,6 +365,16 @@ const en: SiteContent = {
       { track: 'Cybersecurity', title: 'A network and a rogue device', text: 'The student builds a company network in Cisco Packet Tracer and traces a rogue device trying to reach the other computers.', tint: 'mint', img: 'cyberNetwork' },
       { track: 'Game Development', title: 'Spaceship game', text: 'A ship that flies in every direction, fires lasers at asteroids, picks up a shield and has three lives.', tint: 'yellow', img: 'gameShield' },
     ],
+  },
+  classes: {
+    kicker: 'From our classes',
+    title: 'Inside our classes',
+    sub: 'Kids build their own games and projects, present them to their parents and classmates, and get their certificates at the end of each level.',
+    hint: 'Swipe the photo or use the arrows',
+    prev: 'Previous photo',
+    next: 'Next photo',
+    photo: 'Photo',
+    of: 'of',
   },
   reviews: {
     kicker: 'What parents say',

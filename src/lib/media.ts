@@ -26,6 +26,12 @@ function local(name: string) {
   return `/media/${name}.webp`;
 }
 
+/** One photo in the "Inside our classes" deck. */
+export interface ClassPhoto {
+  src: string;
+  caption: { ar: string; en: string };
+}
+
 export const MEDIA = {
   hero: {
     src: local('hero-class'),
@@ -47,6 +53,19 @@ export const MEDIA = {
     src: local('final-collage'),
     alt: { ar: 'طلاب تك سيدز في الحصة وهم يعرضون الألعاب ومشاريع سكراتش التي صمموها ويستلمون شهاداتهم', en: 'TechSeeds students in class, presenting the games and Scratch projects they built, and receiving their certificates' },
   },
+  /** "Inside our classes" deck: square crops, one card each. Only cropped, never retouched. */
+  classPhotos: [
+    { src: local('class-scratch-pointing'), caption: { ar: 'بيشرح مشروعه على سكراتش', en: 'Explaining his Scratch project' } },
+    { src: local('class-ai-intro'), caption: { ar: 'حصة مقدمة في الذكاء الاصطناعي', en: 'An Introduction to AI class' } },
+    { src: local('class-scratch-story'), caption: { ar: 'بيعرض قصته التفاعلية على سكراتش', en: 'Presenting his interactive Scratch story' } },
+    { src: local('class-game-demo-1'), caption: { ar: 'بيجرّب لعبة الفضاء اللي صممها', en: 'Playing the space game he built' } },
+    { src: local('class-cheering'), caption: { ar: 'الأهل والزملاء بيشجّعوا', en: 'Parents and classmates cheering' } },
+    { src: local('class-game-demo-2'), caption: { ar: 'بتعرض لعبتها قدّام الكل', en: 'Showing her game to everyone' } },
+    { src: local('class-certificates-group'), caption: { ar: 'يوم الشهادات', en: 'Certificate day' } },
+    { src: local('class-certificate-moaz'), caption: { ar: 'شهادة إتمام المستوى', en: 'A level certificate' } },
+    { src: local('class-certificate-adam'), caption: { ar: 'شهادة إتمام المستوى', en: 'A level certificate' } },
+    { src: local('class-certificate-omar'), caption: { ar: 'شهادة إتمام المستوى', en: 'A level certificate' } },
+  ],
   // One 3D style for all four tracks (Shirien's redesign): objects and characters,
   // not a particular child. The older flat pictures are still in /public/media.
   tracks: {
@@ -153,4 +172,4 @@ export const MEDIA = {
       alt: { ar: 'محاكاة شبكة شركة في Cisco Packet Tracer مع جهاز دخيل', en: 'A company network in Cisco Packet Tracer with a rogue device' },
     },
   },
-} satisfies Record<string, Photo | Record<string, Photo>>;
+} satisfies Record<string, Photo | Record<string, Photo> | ClassPhoto[]>;

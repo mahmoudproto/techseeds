@@ -11,6 +11,7 @@ import AgeTabs from './AgeTabs';
 import { Sparkle, Squiggle } from './Doodles';
 import Faq from './Faq';
 import Icon from './LandingIcon';
+import PhotoDeck from './PhotoDeck';
 import Reveal from './Reveal';
 import WorkshopForm from './WorkshopForm';
 
@@ -243,6 +244,21 @@ export default function Landing({ lang }: { lang: Lang }) {
             </div>
             <WorkshopForm lang={lang} />
           </div>
+        </div>
+      </section>
+
+      {/* 8. Inside our classes: real photos as a pile of prints */}
+      <section className="section section--blue" id="classes">
+        <div className="wrap classes">
+          <div>
+            <Head title={t.classes.title} text={t.classes.sub} />
+            <p className="classes__hint">{t.classes.hint}</p>
+          </div>
+          <PhotoDeck
+            photos={MEDIA.classPhotos.map((p) => ({ src: p.src, caption: p.caption[lang] }))}
+            text={{ label: t.classes.title, prev: t.classes.prev, next: t.classes.next, photo: t.classes.photo, of: t.classes.of }}
+            dir={lang === 'ar' ? 'rtl' : 'ltr'}
+          />
         </div>
       </section>
 
