@@ -24,9 +24,9 @@ const SWIPE = 70; // pixels a card must be dragged before it is tossed away
 
 /**
  * A pile of printed photos: one in front, the next two peeking out behind it.
- * "Next" (arrow, swipe either way, or the right-hand arrow key) tosses the front photo
- * off the pile and the one behind comes forward; "Previous" brings the last one back.
- * The dots jump straight to any photo.
+ * "Next" (arrow, swipe either way, or the arrow keys) slides the front photo out to the side
+ * and tucks it back in at the bottom of the pile, so the one behind comes forward.
+ * "Previous" pulls the bottom photo out and lays it back on top. The dots jump to any photo.
  */
 export default function PhotoDeck({ photos, text, dir }: { photos: DeckPhoto[]; text: DeckText; dir: 'rtl' | 'ltr' }) {
   const n = photos.length;
@@ -36,12 +36,17 @@ export default function PhotoDeck({ photos, text, dir }: { photos: DeckPhoto[]; 
   const out = dir === 'rtl' ? -1 : 1;
   const [fly, setFly] = useState(out);
   const [dx, setDx] = useState(0);
+  // the photo moving to or from the bottom of the pile; `run` restarts the animation each time
+  const [moving, setMoving] = useState<{ card: number; kind: 'down' | 'up'; run: number; from: number } | null>(null);
   const drag = useRef<{ x: number; y: number; on: boolean } | null>(null);
   const fmt = new Intl.NumberFormat(dir === 'rtl' ? 'ar-EG' : 'en');
 
-  const go = (step: number, towards = out) => {
+  const go = (step: number, towards = out, from = 0) => {
     setFly(towards);
-    setFront((f) => (f + step + n) % n);
+    const next = (front + step + n) % n;
+    // forward: the old front goes to the bottom; back: the new front comes up from the bottom
+    setMoving((m) => ({ card: step > 0 ? front : next, kind: step > 0 ? 'down' : 'up', run: (m?.run ?? 0) + 1, from }));
+    setFront(next);
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -64,7 +69,7 @@ export default function PhotoDeck({ photos, text, dir }: { photos: DeckPhoto[]; 
   const onPointerEnd = () => {
     const d = drag.current;
     drag.current = null;
-    if (d?.on && Math.abs(dx) > SWIPE) go(1, dx > 0 ? 1 : -1);
+    if (d?.on && Math.abs(dx) > SWIPE) go(1, dx > 0 ? 1 : -1, dx);
     setDx(0);
   };
 
@@ -96,18 +101,21 @@ export default function PhotoDeck({ photos, text, dir }: { photos: DeckPhoto[]; 
       >
         {photos.map((p, i) => {
           const pos = (i - front + n) % n;
-          // 0 = front, 1-2 = peeking behind, n-1 = just tossed away, the rest wait hidden at the back
-          const cls = pos === 0 ? 'front' : pos <= 2 ? `back${pos}` : pos === n - 1 ? 'out' : 'hidden';
+          // 0 = front, 1-2 = peeking behind, the rest lie under them at the bottom of the pile
+          const cls = pos === 0 ? 'front' : pos <= 2 ? `back${pos}` : 'under';
+          const anim = moving && moving.card === i ? ` deck__card--${moving.kind}${moving.run % 2}` : '';
+          const style: Record<string, string | number> = { zIndex: n - pos };
+          if (pos === 0 && dragging) {
+            style.translate = `${dx}px 0`;
+            style.rotate = `${dx / 18}deg`;
+          }
+          if (anim) style['--from'] = `${moving!.from}px`;
           return (
             <figure
               key={p.src}
-              className={`deck__card deck__card--${cls}`}
+              className={`deck__card deck__card--${cls}${anim}`}
               aria-hidden={pos !== 0}
-              style={
-                pos === 0 && dragging
-                  ? ({ translate: `${dx}px 0`, rotate: `${dx / 18}deg` } as React.CSSProperties)
-                  : undefined
-              }
+              style={style as React.CSSProperties}
             >
               <img src={p.src} alt={pos === 0 ? p.caption : ''} loading={pos <= 2 ? 'eager' : 'lazy'} width={900} height={900} />
               <figcaption>{p.caption}</figcaption>

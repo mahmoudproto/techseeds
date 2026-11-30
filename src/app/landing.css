@@ -2878,40 +2878,44 @@ html[dir='ltr'] select.input {
 }
 
 .deck__card--front {
-  z-index: 4;
   rotate: -1.5deg;
   box-shadow: 0 24px 48px rgba(18, 46, 79, 0.26);
 }
 
 .deck__card--back1 {
-  z-index: 3;
   rotate: 4deg;
   translate: 10px 6px;
   scale: 0.97;
 }
 
-.deck__card--back2 {
-  z-index: 2;
+/* the second photo behind, and every photo lying under it */
+.deck__card--back2,
+.deck__card--under {
   rotate: -6deg;
   translate: -12px 10px;
   scale: 0.94;
 }
 
-/* waiting at the bottom of the pile, out of sight */
-.deck__card--hidden {
-  z-index: 1;
-  rotate: 2deg;
-  scale: 0.9;
-  opacity: 0;
+/* Next: the front photo slides out to the side (on top of the pile),
+   then tucks back in at the bottom. Two copies of each animation so a repeat restarts it. */
+.deck__card--down0 { animation: deck-down-0 760ms var(--ease-in-out) both; }
+.deck__card--down1 { animation: deck-down-1 760ms var(--ease-in-out) both; }
+/* Previous: the same path backwards — out from under the pile, then onto the top */
+.deck__card--up0 { animation: deck-down-0 760ms var(--ease-in-out) reverse both; }
+.deck__card--up1 { animation: deck-down-1 760ms var(--ease-in-out) reverse both; }
+
+@keyframes deck-down-0 {
+  0% { z-index: 100; translate: var(--from, 0px) 0; rotate: -1.5deg; scale: 1; }
+  48% { z-index: 100; translate: calc(var(--fly, 1) * 72%) -3%; rotate: calc(var(--fly, 1) * 12deg); scale: 0.96; }
+  52% { z-index: 0; translate: calc(var(--fly, 1) * 72%) -3%; rotate: calc(var(--fly, 1) * 12deg); scale: 0.95; }
+  100% { z-index: 0; translate: -12px 10px; rotate: -6deg; scale: 0.94; }
 }
 
-/* just tossed off the pile, in the direction it was flicked */
-.deck__card--out {
-  z-index: 5;
-  translate: calc(var(--fly, -1) * 115%) -4%;
-  rotate: calc(var(--fly, -1) * 16deg);
-  opacity: 0;
-  pointer-events: none;
+@keyframes deck-down-1 {
+  0% { z-index: 100; translate: var(--from, 0px) 0; rotate: -1.5deg; scale: 1; }
+  48% { z-index: 100; translate: calc(var(--fly, 1) * 72%) -3%; rotate: calc(var(--fly, 1) * 12deg); scale: 0.96; }
+  52% { z-index: 0; translate: calc(var(--fly, 1) * 72%) -3%; rotate: calc(var(--fly, 1) * 12deg); scale: 0.95; }
+  100% { z-index: 0; translate: -12px 10px; rotate: -6deg; scale: 0.94; }
 }
 
 /* while a finger or the mouse holds the front photo, it follows without delay */
@@ -2941,7 +2945,12 @@ html[dir='ltr'] select.input {
 
 @media (prefers-reduced-motion: reduce) {
   .deck__card {
-    transition: opacity 200ms ease;
+    transition: none;
+  }
+
+  .deck__card[class*='deck__card--down'],
+  .deck__card[class*='deck__card--up'] {
+    animation: none;
   }
 }
 

@@ -57,6 +57,7 @@ export const MEDIA = {
   classPhotos: [
     { src: local('class-scratch-pointing'), caption: { ar: 'بيشرح مشروعه على سكراتش', en: 'Explaining his Scratch project' } },
     { src: local('class-ai-intro'), caption: { ar: 'حصة مقدمة في الذكاء الاصطناعي', en: 'An Introduction to AI class' } },
+    { src: local('class-teamwork'), caption: { ar: 'شغل جماعي على المشاريع', en: 'Working on their projects together' } },
     { src: local('class-scratch-story'), caption: { ar: 'بيعرض قصته التفاعلية على سكراتش', en: 'Presenting his interactive Scratch story' } },
     { src: local('class-game-demo-1'), caption: { ar: 'بيجرّب لعبة الفضاء اللي صممها', en: 'Playing the space game he built' } },
     { src: local('class-cheering'), caption: { ar: 'الأهل والزملاء بيشجّعوا', en: 'Parents and classmates cheering' } },
