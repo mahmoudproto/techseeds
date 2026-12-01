@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
+import { SocialIcons } from './Social';
 
 interface Item {
   href: string;
@@ -9,7 +10,7 @@ interface Item {
 }
 
 /** The phone menu. It closes when you pick a link, tap anywhere outside it, or press Escape. */
-export default function MobileMenu({ items, label }: { items: Item[]; label: string }) {
+export default function MobileMenu({ items, label, social }: { items: Item[]; label: string; social?: { facebook: string; instagram: string } }) {
   const menu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -49,6 +50,7 @@ export default function MobileMenu({ items, label }: { items: Item[]; label: str
             {item.label}
           </Link>
         ))}
+        {social && <SocialIcons {...social} className="menu__social" />}
       </div>
     </details>
   );

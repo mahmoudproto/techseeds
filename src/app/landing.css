@@ -2968,3 +2968,19 @@ html[dir='ltr'] select.input {
     height: 44px;
   }
 }
+
+/* The underlined hero line never breaks ("والـ AI" stays together); it shrinks a little
+   instead on narrow columns. */
+.hero__title .hl {
+  white-space: nowrap;
+}
+
+.hero__title .hero__line:last-child {
+  font-size: min(1em, 8.4vw);
+}
+
+@media (min-width: 960px) {
+  .hero__title .hero__line:last-child {
+    font-size: min(1em, 3.5vw);
+  }
+}

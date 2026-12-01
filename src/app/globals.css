@@ -1530,3 +1530,74 @@ body {
     transform: none;
   }
 }
+
+/* Facebook and Instagram in the header: round icon buttons with the same raised edge as the
+   language button. Hidden on phones, where they sit at the bottom of the menu instead. */
+.social-icons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.social-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  color: var(--navy);
+  box-shadow: 0 2px 0 #c9d6e3;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.social-icon:hover {
+  color: var(--blue);
+  border-color: var(--blue);
+}
+
+.social-icon:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #c9d6e3;
+}
+
+.social-icon:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.header__social {
+  display: none;
+  margin-bottom: 2px;
+}
+
+@media (min-width: 720px) {
+  .header__social {
+    display: flex;
+  }
+}
+
+.menu__social {
+  gap: 10px;
+  margin-top: 6px;
+  padding: 10px 14px 6px;
+  border-top: 1px solid var(--border);
+}
+
+/* Footer: the logo card sits on the left in both languages */
+@media (min-width: 720px) {
+  html[dir='rtl'] .footer__brand {
+    order: 3;
+  }
+}
+
+@media (max-width: 719px) {
+  /* its own row; laid out left to right, so it starts on the left in Arabic too */
+  .footer__brand,
+  html[dir='rtl'] .footer__brand {
+    width: 100%;
+    direction: ltr;
+    justify-content: flex-start;
+  }
+}

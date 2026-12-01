@@ -72,8 +72,8 @@ const ar: SiteContent = {
   ],
   header: { test: 'اختبار مجاني', whatsapp: 'تواصل معنا', menu: 'القائمة' },
   hero: {
-    title: 'مش بس بنعلّم\nال AI والبرمجة...',
-    highlight: 'بنعلّم طفلك\nينتج ويبدع بيهم',
+    title: 'بنعلّم ابنك\nيفكر وينتج ويبدع',
+    highlight: 'مش بس البرمجة والـ AI',
     lead: 'في تك سيدز، طفلك بيتعلم البرمجة والتكنولوجيا خطوة بخطوة، وسط مجموعة صغيرة، ومعاه مدرّب ومساعد يتابعوه. والأهم إنه في نهاية كل شهر بيطلع بمشروع عمله بنفسه ويقدر يشرحه ويعرضه.',
     cta: 'ابدأ اختبار تحديد المستوى المجاني',
     whatsapp: 'كلّمنا على واتساب',
@@ -284,8 +284,8 @@ const en: SiteContent = {
   ],
   header: { test: 'Free test', whatsapp: 'Contact us', menu: 'Menu' },
   hero: {
-    title: 'We don\'t just teach\nAI and coding...',
-    highlight: 'we teach your child\nto create with them',
+    title: 'We teach your child\nto think and create,',
+    highlight: 'not just code and AI',
     lead: 'At TechSeeds your child learns coding and technology step by step, in a small group, with an instructor and an assistant following their progress. Best of all, every month ends with a project they built themselves and can explain and present.',
     cta: 'Start the free placement test',
     whatsapp: 'Message us on WhatsApp',

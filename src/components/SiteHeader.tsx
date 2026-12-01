@@ -4,6 +4,7 @@ import { SITE, whatsappLink, type Lang } from '@/lib/site-content';
 import LangSwitch from './LangSwitch';
 import LogoLink from './LogoLink';
 import MobileMenu from './MobileMenu';
+import { SocialIcons } from './Social';
 import TopNav from './TopNav';
 
 /** The full logo (icon + name). It always sits on white, as the brand requires. */
@@ -37,6 +38,8 @@ export default function SiteHeader({
         <TopNav items={t.nav} label={t.header.menu} />
 
         <div className="header__actions">
+          <SocialIcons facebook={t.footer.facebook} instagram={t.footer.instagram} className="header__social" />
+
           {/* Opens the same page and section in the other language (a full page load). */}
           <LangSwitch lang={lang} label={t.other.label} href={otherHref ?? t.other.href} />
 
@@ -57,7 +60,7 @@ export default function SiteHeader({
             </a>
           )}
 
-          <MobileMenu items={t.nav} label={t.header.menu} />
+          <MobileMenu items={t.nav} label={t.header.menu} social={{ facebook: t.footer.facebook, instagram: t.footer.instagram }} />
         </div>
       </div>
     </header>

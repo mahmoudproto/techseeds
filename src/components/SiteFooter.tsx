@@ -2,9 +2,7 @@ import Link from 'next/link';
 import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/labels';
 import { SITE, whatsappLink, type Lang } from '@/lib/site-content';
 import { Logo } from './SiteHeader';
-
-const FACEBOOK = 'https://www.facebook.com/profile.php?id=61595067910231';
-const INSTAGRAM = 'https://www.instagram.com/tech_seedsacademy';
+import { FACEBOOK, FacebookIcon, INSTAGRAM, InstagramIcon } from './Social';
 
 export default function SiteFooter({ lang }: { lang: Lang }) {
   const t = SITE[lang];
@@ -40,11 +38,11 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
           {/* Buttons sit on the side away from the floating WhatsApp button */}
           <span className="footer__social">
             <a className="social-btn" href={FACEBOOK} target="_blank" rel="noopener noreferrer">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.5-1 .9-1H17V2.2L14.1 2.2C10.9 2.2 10.2 4.6 10.2 6.2v2.3H8v3.7h2.2V22H14v-9.8h2.7l.4-3.7z" /></svg>
+              <FacebookIcon />
               <span>{t.footer.facebook}</span>
             </a>
             <a className="social-btn" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+              <InstagramIcon />
               <span>{t.footer.instagram}</span>
             </a>
           </span>
