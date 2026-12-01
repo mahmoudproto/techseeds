@@ -113,7 +113,7 @@ export default function Landing({ lang }: { lang: Lang }) {
         </div>
       </section>
 
-      {/* 3. Why us: message and photo side by side, then three equal points in one row */}
+      {/* 3. Why us: message and photo side by side, then two points and the money-back guarantee as a wide green card */}
       <section className="section" id="why">
         <div className="wrap">
           <div className="why">
@@ -132,10 +132,12 @@ export default function Landing({ lang }: { lang: Lang }) {
           </div>
           <ul className="why__list">
             {t.why.items.map((w) => (
-              <li className="why__card" key={w.title}>
-                <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.color} /></span>
-                <strong>{w.title}</strong>
-                <span>{w.text}</span>
+              <li className={`why__card${w.icon === 'guarantee' ? ' why__card--guarantee' : ''}`} key={w.title}>
+                <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
+                <span className="why__card-body">
+                  <strong>{w.title}</strong>
+                  <span>{w.text}</span>
+                </span>
               </li>
             ))}
           </ul>
@@ -182,7 +184,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       </section>
 
       {/* 6. Testimonials */}
-      <section className="section section--cream" id="reviews">
+      <section className="section section--blue" id="reviews">
         <div className="wrap">
           <Head title={t.reviews.title} text={t.reviews.sub} />
           <DragRow className="reviews" label={t.reviews.title}>
@@ -202,7 +204,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       </section>
 
       {/* 7. Inside our classes: real photos as a pile of prints */}
-      <section className="section section--blue" id="classes">
+      <section className="section" id="classes">
         <div className="wrap classes">
           <div>
             <Head title={t.classes.title} text={t.classes.sub} />
@@ -217,7 +219,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       </section>
 
       {/* 8. How we start */}
-      <section className="section" id="how">
+      <section className="section section--blue" id="how">
         <div className="wrap">
           <div className="s-head s-head--center">
             <h2 className="h2">{t.how.title}</h2>
@@ -242,7 +244,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       </section>
 
       {/* 9. FAQ */}
-      <section className="section section--green" id="faq">
+      <section className="section" id="faq">
         <div className="wrap wrap--narrow">
           <Head title={t.faq.title} center />
           <Faq items={t.faq.items} />
@@ -250,7 +252,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       </section>
 
       {/* 10. Parents' workshop booking */}
-      <section className="section section--cream" id="workshop">
+      <section className="section section--blue" id="workshop">
         <div className="wrap">
           <div className="workshop">
             <div className="workshop__copy">

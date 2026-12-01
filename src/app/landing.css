@@ -579,15 +579,64 @@ html[dir='rtl'] .hero__doodle {
   color: var(--navy);
 }
 
-.why__card > span:last-child {
+.why__card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.why__card-body > span {
   color: var(--body);
   font-size: 15px;
   line-height: 1.85;
 }
 
-@media (min-width: 900px) {
+/* The money-back guarantee: the one promise that gets its own wide, green card */
+.why__card--guarantee {
+  border: 2px solid var(--green);
+  background: #eaf7ee;
+  box-shadow: 0 14px 32px rgba(47, 168, 79, 0.16);
+}
+
+.why__card--guarantee .tint {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--green);
+  flex: none;
+}
+
+.why__card--guarantee .tint svg {
+  width: 34px;
+  height: 34px;
+}
+
+.why__card--guarantee strong {
+  font-size: clamp(21px, 2.4vw, 26px);
+  font-weight: 700;
+  color: #17602d;
+}
+
+.why__card--guarantee .why__card-body > span {
+  color: #24452f;
+  font-size: 16px;
+}
+
+@media (min-width: 720px) {
   .why__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .why__card--guarantee {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+    padding: 26px 30px;
+  }
+
+  .why__card--guarantee .tint {
+    margin-bottom: 0;
   }
 }
 
@@ -899,7 +948,10 @@ html[dir='rtl'] .hero__doodle {
   align-items: center;
   padding: 28px 20px;
   border-radius: var(--r-lg);
-  background: linear-gradient(160deg, #e6f6ec 0%, #f3fbf6 100%);
+  /* a white card on the blue band, like every other card on the page */
+  background: #ffffff;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
 }
 
 .workshop .form {

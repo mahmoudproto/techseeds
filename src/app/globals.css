@@ -1608,15 +1608,6 @@ body {
   }
 }
 
-@media (max-width: 719px) {
-  /* its own row; laid out left to right, so it starts on the left in Arabic too */
-  .footer__brand,
-  html[dir='rtl'] .footer__brand {
-    width: 100%;
-    direction: ltr;
-    justify-content: flex-start;
-  }
-}
 
 /* Facebook and Instagram in the footer: stacked, the same width */
 .footer__social {
@@ -1694,5 +1685,35 @@ select {
     align-items: center;
     gap: 0.3em;
     min-height: 44px;
+  }
+}
+
+/* Footer brand: the slogan sits centred under the logo card */
+.footer__brand,
+html[dir='rtl'] .footer__brand {
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+@media (max-width: 719px) {
+  .footer__brand,
+  html[dir='rtl'] .footer__brand {
+    width: max-content;
+    margin-inline-end: auto;
+  }
+
+  html[dir='rtl'] .footer__brand {
+    margin-inline-end: 0;
+    margin-inline-start: auto;
+  }
+}
+
+/* Desktop: Facebook and Instagram side by side (two columns, the same width) */
+@media (min-width: 720px) {
+  .footer__social {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }
