@@ -12,7 +12,7 @@ export default function HomePage() {
   return (
     <>
       <SiteHeader cta="test" lang="ar" />
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         <Landing lang="ar" />
       </main>
       <SiteFooter lang="ar" />

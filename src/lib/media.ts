@@ -128,7 +128,7 @@ export const MEDIA = {
       src: local('project-ai-chatbot'),
       alt: { ar: 'روبوت محادثة بيطلب من الطالب يقول أهلًا', en: 'A chatbot robot asking the student to say hello' },
     },
-    aiTaskify: {
+    progTaskify: {
       src: local('project-ai-taskify'),
       alt: { ar: 'تطبيق Taskify لتنظيم المهام بالعربي', en: 'Taskify, an Arabic task-planning app' },
     },

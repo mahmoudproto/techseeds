@@ -18,7 +18,7 @@ export default function TestPage() {
   return (
     <>
       <SiteHeader cta="whatsapp" lang="ar" otherHref="/en/test" />
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         <TestFlow tests={tests} lang="ar" />
       </main>
       <SiteFooter lang="ar" />

@@ -32,8 +32,8 @@ export type TrackCard =
 /** Screenshots of student work, by key in media.ts `projects`. */
 export type ProjectShot =
   | 'spaceship' | 'ctf'
-  | 'aiTeachable' | 'aiChatbot' | 'aiTaskify'
-  | 'progScratch' | 'progMaze' | 'progThor' | 'progCodingame'
+  | 'aiTeachable' | 'aiChatbot'
+  | 'progScratch' | 'progTaskify' | 'progMaze' | 'progThor' | 'progCodingame'
   | 'gameShield' | 'gamePink' | 'unityTruck' | 'unityAnimals' | 'unitySumo'
   | 'cyberNetwork';
 
@@ -134,7 +134,6 @@ export const TRACKS: Track[] = [
     shots: [
       { img: 'aiTeachable', caption: { ar: 'نموذج بيفرّق بين التفاح والموز في Teachable Machine', en: 'A model that tells apples from bananas, in Teachable Machine' } },
       { img: 'aiChatbot', caption: { ar: 'روبوت محادثة بيرد على الطالب', en: 'A chatbot robot that talks back' } },
-      { img: 'aiTaskify', caption: { ar: 'تطبيق Taskify لتنظيم المهام، مبني بمساعدة الذكاء الاصطناعي', en: 'Taskify, a task app built with AI help' } },
     ],
     gains: [
       { ar: 'يستخدم الكمبيوتر بثقة وينظم شغله في Google Drive', en: 'Use the computer with confidence and keep their work organised in Google Drive' },
@@ -197,6 +196,7 @@ export const TRACKS: Track[] = [
       { img: 'progMaze', caption: { ar: 'متاهة الكنز: الكود بيحرّك المستكشف لحد الكنز (Python)', en: 'Treasure maze: code moves the explorer to the treasure (Python)' } },
       { img: 'progThor', caption: { ar: 'تحدي Power of Thor على CodinGame', en: 'The Power of Thor challenge on CodinGame' } },
       { img: 'progCodingame', caption: { ar: 'تحدي على CodinGame: سفينة بتختار أقرب عدو تضربه', en: 'A CodinGame challenge: a ship that picks the nearest enemy to shoot' } },
+      { img: 'progTaskify', caption: { ar: 'تطبيق Taskify لتنظيم المهام بالعربي', en: 'Taskify, an Arabic task-planning app' } },
     ],
     gains: [
       { ar: 'يقسّم المشكلة الكبيرة لخطوات صغيرة وواضحة', en: 'Break a big problem into small, clear steps' },

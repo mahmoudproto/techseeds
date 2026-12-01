@@ -23,7 +23,6 @@ export default function Result({ lang, result, parentName, age, onRestart }: Pro
   return (
     <section className="result">
       <span className="blob blob--result" aria-hidden="true" />
-      <p className="eyebrow">Your Result</p>
       <h1 className="title title--small">{t.title(result.childName)}</h1>
       <span className="title__bar" />
 

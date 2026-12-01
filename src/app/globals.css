@@ -155,8 +155,10 @@ input {
   text-decoration: none;
 }
 
-.footer__link:hover {
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .footer__link:hover {
+    color: #ffffff;
+  }
 }
 
 .footer__nav {
@@ -201,8 +203,10 @@ input {
   transition: background 0.15s ease;
 }
 
-.social-btn:hover {
-  background: rgba(255, 255, 255, 0.18);
+@media (hover: hover) and (pointer: fine) {
+  .social-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
 }
 
 .social-btn:focus-visible {
@@ -241,8 +245,10 @@ input {
   text-decoration: none;
 }
 
-.topnav__link:hover {
-  color: var(--green-dark);
+@media (hover: hover) and (pointer: fine) {
+  .topnav__link:hover {
+    color: var(--green-dark);
+  }
 }
 
 .menu {
@@ -300,8 +306,10 @@ input {
   text-decoration: none;
 }
 
-.menu__link:hover {
-  background: var(--blue-panel);
+@media (hover: hover) and (pointer: fine) {
+  .menu__link:hover {
+    background: var(--blue-panel);
+  }
 }
 
 @media (min-width: 1080px) {
@@ -402,8 +410,10 @@ html {
   transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
 }
 
-.btn:hover {
-  background: var(--green-dark);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover {
+    background: var(--green-dark);
+  }
 }
 
 /* Raised edge on every button, as on "ابدأ بالخطوة الأولى" */
@@ -458,8 +468,10 @@ html {
   box-shadow: 0 5px 0 #c9d6e3;
 }
 
-.btn--ghost:hover {
-  background: var(--blue-panel);
+@media (hover: hover) and (pointer: fine) {
+  .btn--ghost:hover {
+    background: var(--blue-panel);
+  }
 }
 
 .link {
@@ -1226,9 +1238,11 @@ html {
   white-space: nowrap;
 }
 
-.lang:hover {
-  border-color: var(--green);
-  color: var(--green-dark);
+@media (hover: hover) and (pointer: fine) {
+  .lang:hover {
+    border-color: var(--green);
+    color: var(--green-dark);
+  }
 }
 
 /* English pages read left to right */
@@ -1552,9 +1566,11 @@ body {
   transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.social-icon:hover {
-  color: var(--blue);
-  border-color: var(--blue);
+@media (hover: hover) and (pointer: fine) {
+  .social-icon:hover {
+    color: var(--blue);
+    border-color: var(--blue);
+  }
 }
 
 .social-icon:active {
@@ -1599,5 +1615,84 @@ body {
     width: 100%;
     direction: ltr;
     justify-content: flex-start;
+  }
+}
+
+/* Facebook and Instagram in the footer: stacked, the same width */
+.footer__social {
+  flex-direction: column;
+  align-items: stretch;
+  width: max-content;
+}
+
+.footer__social .social-btn {
+  justify-content: flex-start;
+}
+
+@media (max-width: 719px) {
+  .footer__social {
+    align-self: flex-end;
+  }
+}
+
+/* Skip link: hidden until a keyboard user tabs to it */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--navy);
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  top: 12px;
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* Headings break into even lines; paragraphs avoid a lone last word */
+h1,
+h2,
+h3,
+.h2 {
+  text-wrap: balance;
+}
+
+p,
+blockquote,
+li {
+  text-wrap: pretty;
+}
+
+/* Form details in the brand colours */
+input,
+textarea,
+select {
+  caret-color: var(--green);
+  accent-color: var(--green);
+}
+
+/* Footer links and contact lines are easy to tap on phones */
+@media (max-width: 719px) {
+  .footer__nav {
+    gap: 0 18px;
+  }
+
+  .footer__nav .footer__link,
+  .footer__contact > .footer__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    min-height: 44px;
   }
 }

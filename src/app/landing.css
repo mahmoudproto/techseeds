@@ -207,9 +207,11 @@
   color: #25d366;
 }
 
-.btn--wa:hover {
-  background: #f1fbf4;
-  border-color: #25d366;
+@media (hover: hover) and (pointer: fine) {
+  .btn--wa:hover {
+    background: #f1fbf4;
+    border-color: #25d366;
+  }
 }
 
 .btn--ghost-light {
@@ -218,8 +220,10 @@
   border: 1.5px solid rgba(255, 255, 255, 0.6);
 }
 
-.btn--ghost-light:hover {
-  background: rgba(255, 255, 255, 0.12);
+@media (hover: hover) and (pointer: fine) {
+  .btn--ghost-light:hover {
+    background: rgba(255, 255, 255, 0.12);
+  }
 }
 
 /* Hand-drawn accents */
@@ -815,8 +819,10 @@ html[dir='rtl'] .hero__doodle {
   transition: filter 0.15s ease;
 }
 
-.track-card__more:hover {
-  filter: brightness(0.95);
+@media (hover: hover) and (pointer: fine) {
+  .track-card__more:hover {
+    filter: brightness(0.95);
+  }
 }
 
 .track-card__more:focus-visible {
@@ -1335,8 +1341,10 @@ html[dir='ltr'] select.input {
   text-decoration: none;
 }
 
-.back:hover {
-  color: var(--green-dark);
+@media (hover: hover) and (pointer: fine) {
+  .back:hover {
+    color: var(--green-dark);
+  }
 }
 
 .track-hero__ages {
@@ -1842,8 +1850,10 @@ html[dir='ltr'] select.input {
   text-decoration: none;
 }
 
-.map__open:hover {
-  background: var(--green-dark);
+@media (hover: hover) and (pointer: fine) {
+  .map__open:hover {
+    background: var(--green-dark);
+  }
 }
 
 .address {
@@ -1945,8 +1955,10 @@ html[dir='ltr'] select.input {
   color: var(--body);
 }
 
-.day:hover {
-  border-color: var(--green);
+@media (hover: hover) and (pointer: fine) {
+  .day:hover {
+    border-color: var(--green);
+  }
 }
 
 .day--on {
@@ -2738,9 +2750,11 @@ html[dir='ltr'] select.input {
   background: var(--green);
 }
 
-.pscroll-bar.is-dragging .pscroll-bar__thumb,
-.pscroll-bar:hover .pscroll-bar__thumb {
-  background: var(--green-dark);
+@media (hover: hover) and (pointer: fine) {
+  .pscroll-bar.is-dragging .pscroll-bar__thumb,
+  .pscroll-bar:hover .pscroll-bar__thumb {
+    background: var(--green-dark);
+  }
 }
 
 .pscroll img {
@@ -2819,6 +2833,8 @@ html[dir='ltr'] select.input {
 
 .deck {
   position: relative;
+  /* the moving photo's raised layer stays inside the deck, under the sticky header */
+  isolation: isolate;
   width: 100%;
   /* a square photo plus its caption strip, with room for the tilted cards behind */
   aspect-ratio: 1 / 1.16;

@@ -24,7 +24,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   return (
     <>
       <SiteHeader cta="test" lang="ar" otherHref={`/en/tracks/${track.slug}`} />
-      <main className="main">
+      <main className="main" id="main" tabIndex={-1}>
         <TrackPage track={track} lang="ar" />
       </main>
       <SiteFooter lang="ar" />

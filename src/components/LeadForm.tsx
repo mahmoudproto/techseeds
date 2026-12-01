@@ -39,7 +39,6 @@ export default function LeadForm({ lang, childName, submitting, serverError, onB
 
   return (
     <section className="lead-step">
-      <p className="eyebrow">Almost There</p>
       <h1 className="title title--small">{t.title}</h1>
       <span className="title__bar" />
       <p className="lead">{t.text(childName)}</p>

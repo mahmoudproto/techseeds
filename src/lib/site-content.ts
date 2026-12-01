@@ -65,14 +65,13 @@ const ar: SiteContent = {
   nav: [
     { href: '/#why', label: 'لماذا نحن؟' },
     { href: '/#tracks', label: 'المسارات' },
-    { href: '/#workshop', label: 'ورشة الأهل' },
     { href: '/#reviews', label: 'آراء الأهل' },
     { href: '/#faq', label: 'الأسئلة الشائعة' },
-    { href: '/#contact', label: 'تواصل معنا' },
+    { href: '/#workshop', label: 'ورشة الأهل' },
   ],
   header: { test: 'اختبار مجاني', whatsapp: 'تواصل معنا', menu: 'القائمة' },
   hero: {
-    title: 'بنعلّم ابنك\nيفكر وينتج ويبدع',
+    title: 'بنعلّم طفلك\nيفكر وينتج ويبدع',
     highlight: 'مش بس البرمجة والـ AI',
     lead: 'في تك سيدز، طفلك بيتعلم البرمجة والتكنولوجيا خطوة بخطوة، وسط مجموعة صغيرة، ومعاه مدرّب ومساعد يتابعوه. والأهم إنه في نهاية كل شهر بيطلع بمشروع عمله بنفسه ويقدر يشرحه ويعرضه.',
     cta: 'ابدأ اختبار تحديد المستوى المجاني',
@@ -277,10 +276,9 @@ const en: SiteContent = {
   nav: [
     { href: '/en#why', label: 'Why us?' },
     { href: '/en#tracks', label: 'Tracks' },
-    { href: '/en#workshop', label: 'Parents workshop' },
     { href: '/en#reviews', label: 'Reviews' },
     { href: '/en#faq', label: 'FAQ' },
-    { href: '/en#contact', label: 'Contact' },
+    { href: '/en#workshop', label: 'Parents workshop' },
   ],
   header: { test: 'Free test', whatsapp: 'Contact us', menu: 'Menu' },
   hero: {

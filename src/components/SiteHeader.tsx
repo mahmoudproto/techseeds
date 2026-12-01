@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { WHATSAPP_NUMBER } from '@/lib/labels';
-import { SITE, whatsappLink, type Lang } from '@/lib/site-content';
+import { SITE, type Lang } from '@/lib/site-content';
 import LangSwitch from './LangSwitch';
 import LogoLink from './LogoLink';
 import MobileMenu from './MobileMenu';
@@ -30,6 +29,7 @@ export default function SiteHeader({
   const t = SITE[lang];
   return (
     <header className="header">
+      <a className="skip-link" href="#main">{lang === 'ar' ? 'انتقل إلى المحتوى' : 'Skip to content'}</a>
       <div className="header__inner">
         <LogoLink home={t.home}>
           <Logo />
@@ -43,21 +43,12 @@ export default function SiteHeader({
           {/* Opens the same page and section in the other language (a full page load). */}
           <LangSwitch lang={lang} label={t.other.label} href={otherHref ?? t.other.href} />
 
-          {cta === 'test' ? (
+          {/* On the test pages the floating WhatsApp button is the way to reach us; no extra header button */}
+          {cta === 'test' && (
             <Link className="btn btn--small" href={lang === 'en' ? '/en/test' : '/test'}>
               <span>{t.header.test}</span>
               <span className="btn__arrow" aria-hidden="true">{t.arrow}</span>
             </Link>
-          ) : (
-            <a
-              className="btn btn--small"
-              href={whatsappLink(WHATSAPP_NUMBER, t.whatsappText)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>{t.header.whatsapp}</span>
-              <span className="btn__arrow" aria-hidden="true">{t.arrow}</span>
-            </a>
           )}
 
           <MobileMenu items={t.nav} label={t.header.menu} social={{ facebook: t.footer.facebook, instagram: t.footer.instagram }} />

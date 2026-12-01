@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description:
     'An in-person academy in Fayoum teaching programming, game development, AI and cybersecurity to ages 6–18, in small groups with an instructor and an assistant.',
   icons: { icon: '/logo-icon.svg' },
+  metadataBase: new URL('https://techseedsacademy.com'),
+  openGraph: { type: 'website', siteName: 'TechSeeds Academy', locale: 'en_GB', images: [{ url: '/media/hero-class.webp' }] },
 };
 
 export const viewport: Viewport = {

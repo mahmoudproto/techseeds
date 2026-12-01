@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   description:
     'أكاديمية حضورية في الفيوم لتعليم البرمجة وتطوير الألعاب والذكاء الاصطناعي والأمن السيبراني من 6 إلى 18 سنة، في مجموعات صغيرة مع مدرب ومساعد.',
   icons: { icon: '/logo-icon.svg' },
+  metadataBase: new URL('https://techseedsacademy.com'),
+  openGraph: { type: 'website', siteName: 'TechSeeds Academy', locale: 'ar_EG', images: [{ url: '/media/hero-class.webp' }] },
 };
 
 export const viewport: Viewport = {
