@@ -196,7 +196,7 @@ const ar: SiteContent = {
   final: {
     title: 'جاهز يبدأ طفلك\nأول مشروع ليه؟',
     text: 'ابدأوا باختبار تحديد المستوى المجاني، وإحنا هنساعدكم تختاروا المسار المناسب لطفلكم.',
-    cta: 'احجزوا الآن',
+    cta: 'ابدأوا الاختبار المجاني',
     whatsapp: 'اسألونا على واتساب',
   },
   next: { starts: 'المجموعة القادمة تبدأ', seats: (n) => (n === 1 ? 'باقي مكان واحد' : n === 2 ? 'باقي مكانان' : n <= 10 ? `باقي ${n} أماكن` : `باقي ${n} مكانًا`), locale: 'ar-EG-u-nu-latn' },
@@ -400,7 +400,7 @@ const en: SiteContent = {
   final: {
     title: 'Ready for your child\'s first project?',
     text: 'Start with the free placement test and we will help you pick the right track.',
-    cta: 'Book now',
+    cta: 'Start the free test',
     whatsapp: 'Ask us on WhatsApp',
   },
   next: { starts: 'Next group starts', seats: (n) => (n === 1 ? '1 seat left' : `${n} seats left`), locale: 'en-GB' },
