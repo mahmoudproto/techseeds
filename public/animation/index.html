@@ -16,7 +16,7 @@
    LAYOUT short title row with controls, then the scene at full content width */
 :root{color-scheme:light;--bg:#e9f1f2;--ink:#1f2a3a;--soft:#4a5a6a;--acc:#2aa86e}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;margin:0}
+body{background:linear-gradient(180deg,#e3f3ff 0%,#f4fbff 70%,#ffffff 100%);min-height:100vh;color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
 header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;margin-bottom:16px}
 h1{font-size:clamp(28px,3.6vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 4px}
@@ -25,9 +25,9 @@ header p{margin:0;color:var(--soft);max-width:62ch}
 button{font:600 15px Poppins,system-ui,sans-serif;background:var(--ink);color:#fff;border:0;border-radius:10px;padding:0 18px;height:44px;cursor:pointer}
 button.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #c5d3d8}
 button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.scene{border-radius:18px;overflow:hidden;box-shadow:0 2px 0 rgba(31,42,58,.08)}
-.scrub{display:flex;align-items:center;gap:14px;margin-top:12px}.scrub input{flex:1;accent-color:var(--acc);height:44px}#tt{font-variant-numeric:tabular-nums;min-width:4em;color:var(--soft)}
-.scene svg{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.scene{max-width:620px;margin:8px auto 0;border-radius:22px;overflow:hidden;border:6px solid #fff;box-shadow:0 20px 44px rgba(18,46,79,.18)}
+.scrub{max-width:620px;margin-inline:auto;display:flex;align-items:center;gap:14px;margin-top:12px}.scrub input{flex:1;accent-color:var(--acc);height:44px}#tt{font-variant-numeric:tabular-nums;min-width:4em;color:var(--soft)}
+.scene svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
 .sway{transform-box:fill-box;transform-origin:50% 100%;animation:sw var(--d,4s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
 @keyframes sw{from{transform:rotate(calc(var(--a,3deg)*-1))}to{transform:rotate(var(--a,3deg))}}
 .paused .sway{animation-play-state:paused}
@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <p>A 16-second loop with camera moves: calm lesson, the big bug rises and splits, then each student beats their own bug. Drag the slider to scrub.</p></div>
 <div class="ctl"><button id="pp" type="button">Pause</button><button id="rs" class="alt" type="button">Restart</button><button id="cm" class="alt" type="button">Camera: on</button></div>
 </header>
-<div class="scene" id="scene"><svg id="svg" viewBox="0 0 1600 900" role="img" aria-label="Animated papercraft garden classroom with crystal characters"></svg></div>
+<div class="scene" id="scene"><svg id="svg" viewBox="0 0 1200 900" role="img" aria-label="Animated papercraft garden classroom with crystal characters"></svg></div>
 <div class="scrub"><input id="tl" type="range" min="0" max="16" step="0.01" value="0" aria-label="Playback position"><span id="tt">0.0s</span></div>
 </div>
 
@@ -362,8 +362,8 @@ function render(t){
 }
 const WX=1800;
 /* [time, cx, cy, zoom, hold] ; hold=1 -> eases in/out to rest at this key */
-const KF=[[0,800,450,1,1],[2.4,900,640,1.45],[3.9,1160,560,1.35],[4.8,1050,580,1.3],[5.6,690,580,1.3],[6.8,800,480,1.05],[7.7,800,450,1,1],[8.4,870,640,1.35],[9.8,1000,640,1.35],[11.2,1150,640,1.35],[12.4,800,450,1,1],[16,800,450,1,1]];
-const cl=(x,z)=>Math.min(WX-800/z,Math.max(800/z,x)),clY=(y,z)=>Math.min(900-450/z,Math.max(450/z,y));
+const KF=[[0,680,450,1,1],[2.4,900,640,1.45],[3.9,1160,560,1.35],[4.8,1050,580,1.3],[5.6,690,580,1.3],[6.8,760,480,1.05],[7.7,700,450,1,1],[8.4,870,640,1.35],[9.8,1000,640,1.35],[11.2,1150,640,1.35],[12.4,680,450,1,1],[16,680,450,1,1]];
+const cl=(x,z)=>Math.min(WX-600/z,Math.max(600/z,x)),clY=(y,z)=>Math.min(900-450/z,Math.max(450/z,y));
 const K=KF.map(k=>[k[0],cl(k[1],k[3]),clY(k[2],k[3]),Math.log(k[3]),k[4]||0]);
 const camEl=document.getElementById('cam'),pm=document.getElementById('pm'),pf=document.getElementById('pf');let camOn=true;
 function camAt(t){let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const b=K[i],c=K[i+1],a=K[i-1]||b,d=K[i+2]||c,dt=c[0]-b[0],u=clamp((t-b[0])/dt);
@@ -372,7 +372,7 @@ function camAt(t){let i=0;while(i<K.length-2&&t>=K[i+1][0])i++;const b=K[i],c=K[
  let z=Math.exp(H(3));z=Math.max(1,z);const pu=(at,amt,dur)=>{const q=(t-at)/dur;return q>0&&q<1?(1-Math.cos(q*Math.PI*2))/2*amt:0};
  const x=cl(H(1),z),y=clY(H(2),z);
  return[x,y,z*(1+pu(5.55,.05,.4)+pu(8.5,.03,.35)+pu(9.9,.03,.35)+pu(11.3,.03,.35))]}
-function applyCam(t){const [x,y,z]=camOn?camAt(t):[800,450,1];camEl.setAttribute('transform',`translate(800 450) scale(${z}) translate(${-x} ${-y})`);pm.setAttribute('transform',`translate(${(x-800)*.12} ${(y-450)*.06})`);pf.setAttribute('transform',`translate(${(x-800)*.06} ${(y-450)*.03})`)}
+function applyCam(t){const [x,y,z]=camOn?camAt(t):[680,450,1];camEl.setAttribute('transform',`translate(600 450) scale(${z}) translate(${-x} ${-y})`);pm.setAttribute('transform',`translate(${(x-680)*.12} ${(y-450)*.06})`);pf.setAttribute('transform',`translate(${(x-680)*.06} ${(y-450)*.03})`)}
 let t=0,last=performance.now(),play=true;
 const tl=document.getElementById('tl'),tt=document.getElementById('tt');let drag=false;
 tl.oninput=()=>{drag=true;t=+tl.value;render(t);applyCam(t);tt.textContent=t.toFixed(1)+'s'};tl.onchange=()=>{drag=false};
