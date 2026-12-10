@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div class="band">
 <header>
 <div><h1>Hero animation</h1>
-<p>A 16-second loop with camera moves: calm lesson, the big bug rises and splits, then each student beats their own bug. Drag the slider to scrub.</p></div>
+<p>A 16-second loop: a big tangled problem rolls in, the teacher untangles it, then each student solves their own: a broken gadget, tangled wires and a puzzle. Drag the slider to scrub.</p></div>
 <div class="ctl"><button id="pp" type="button">Pause</button><button id="rs" class="alt" type="button">Restart</button><button id="cm" class="alt" type="button">Camera: on</button></div>
 </header>
 <div class="scene" id="scene"><svg id="svg" viewBox="0 0 1200 900" role="img" aria-label="Animated papercraft garden classroom with crystal characters"></svg></div>
@@ -302,7 +302,39 @@ function mk(c){const g=document.createElementNS('http://www.w3.org/2000/svg','g'
  return{g,id:uid++,arms:g.querySelector('.arms'),tabb:g.querySelector('.tabb'),face:g.querySelector('.face'),front:g.querySelector('.front'),fac:[...g.querySelectorAll('[data-f]')]}}
 cast.forEach(a=>{Object.assign(a,mk(a.c));charsG.appendChild(a.g);if(a.desk){const d=document.createElementNS('http://www.w3.org/2000/svg','g');d.innerHTML=deskSVG(...a.desk);charsG.appendChild(d)}a.ov=document.createElementNS('http://www.w3.org/2000/svg','g');charsG.appendChild(a.ov)});
 blue.always=false;
-bugs.forEach(b=>{b.c=BUG;Object.assign(b,mk(BUG));bb.appendChild(b.g)});
+bugs.forEach((b,i)=>{b.kind=['knot','gadget','wires','puzzle'][i];b.g=document.createElementNS('http://www.w3.org/2000/svg','g');bb.appendChild(b.g)});
+const NV='#1f2a3a',CAB=['#5f9fd6','#3cc184','#9a6ad6','#f4c542'];
+/* mini face: eyes + brows only. mood: stub | dizzy | happy */
+function pface(mood,x,y,k=1){const e=[-11,11].map(dx=>{const ex=x+dx*k,ey=y;
+  if(mood==='dizzy')return `<circle cx="${ex}" cy="${ey}" r="${7*k}" fill="#fffdf7"/><path d="M${ex} ${ey-4*k} a4 4 0 1 1 -4 4 a2.4 2.4 0 1 1 2.4 2.4" stroke="${NV}" stroke-width="${2*k}" fill="none" stroke-linecap="round"/>`;
+  if(mood==='happy')return `<path d="M${ex-5*k} ${ey+2*k} q${5*k} ${-8*k} ${10*k} 0" stroke="${NV}" stroke-width="${3.2*k}" fill="none" stroke-linecap="round"/>`;
+  return `<ellipse cx="${ex}" cy="${ey}" rx="${6.5*k}" ry="${6.5*k}" fill="#fffdf7"/><path d="M${ex-7*k} ${ey-7*k} h${14*k} v${6*k} h${-14*k}Z" fill="${NV}" opacity=".0"/><circle cx="${ex+2*k}" cy="${ey+1.5*k}" r="${3*k}" fill="${NV}"/><path d="M${ex-7*k} ${ey-1*k} L${ex+7*k} ${ey-1*k}" stroke="${NV}" stroke-width="${2.4*k}"/><path d="M${ex-6.5*k} ${ey-6.5*k} h${13*k} v${5.5*k} h${-13*k}Z" fill="rgba(255,253,247,0)"/>`});
+ let br;if(mood==='happy')br=`<path d="M${x-17*k} ${y-12*k} q${6*k} ${-6*k} ${12*k} ${-2*k} M${x+5*k} ${y-14*k} q${6*k} ${-4*k} ${12*k} ${2*k}" stroke="${NV}" stroke-width="${3*k}" fill="none" stroke-linecap="round"/>`;
+ else if(mood==='dizzy')br=`<path d="M${x-17*k} ${y-11*k} l${12*k} ${-3*k} M${x+5*k} ${y-14*k} l${12*k} ${3*k}" stroke="${NV}" stroke-width="${3*k}" fill="none" stroke-linecap="round"/>`;
+ else br=`<path d="M${x-18*k} ${y-13*k} l${13*k} ${5*k} M${x+18*k} ${y-13*k} l${-13*k} ${5*k}" stroke="${NV}" stroke-width="${3.6*k}" fill="none" stroke-linecap="round"/>`;
+ return e.join('')+br}
+function cables(n,s,t,R0,len,seed){let out='',plugs='';for(let i=0;i<n;i++){const N=12,pts=[];for(let j=0;j<N;j++){const a=j/N*Math.PI*2*1.7+i*1.9+seed+Math.sin(t*2+i)*.15*s,r=R0*(.55+.45*Math.sin(j*1.7+i*2.3+seed)),tx=Math.cos(a)*r,ty=Math.sin(a)*r*.8,sx=-len/2+len*j/(N-1),sy=(i-(n-1)/2)*15;pts.push([lerp(sx,tx,s),lerp(sy,ty,s)])}
+  const d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');const c=CAB[(i+seed)%4];
+  out+=`<path d="${d}" stroke="rgba(31,42,58,.16)" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 4)"/><path d="${d}" stroke="#fffdf7" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const e=pts[N-1];plugs+=`<rect x="${e[0]-5}" y="${e[1]-6}" width="12" height="12" rx="3" fill="#fffdf7"/><rect x="${e[0]-3}" y="${e[1]-4}" width="8" height="8" rx="2" fill="${c}"/><path d="M${e[0]+5} ${e[1]-2} h5 M${e[0]+5} ${e[1]+2} h5" stroke="#8a96a3" stroke-width="2"/>`}
+ return out+plugs}
+function sparks(t,s,R0){let o='';if(s<.4)return o;for(let j=0;j<3;j++){const ph=(t*3+j*.37)%1;if(ph>.5)continue;const a=j*2.1+Math.floor(t*3+j*.37)*1.3;o+=star(Math.cos(a)*R0*1.05,Math.sin(a)*R0*.85,.9*(1-ph*2),'#ffd84a')}return o}
+function problem(b,t,s,mood){const k=b.kind;
+ if(k==='knot'||k==='wires'){const R0=k==='knot'?62:44,n=k==='knot'?4:3;return `<g transform="rotate(${b.rot||0})">`+cables(n,s,t,R0,k==='knot'?190:130,k==='knot'?0:1)+'</g>'+sparks(t,s,R0)+(()=>{const fy=lerp(-6,-34,1-s),fk=k==='knot'?1.15:.95;return `<ellipse cx="0" cy="${fy-3*fk}" rx="${27*fk}" ry="${17*fk}" fill="rgba(31,42,58,.16)" transform="translate(0 3)"/><ellipse cx="0" cy="${fy-3*fk}" rx="${27*fk}" ry="${17*fk}" fill="#fffdf7"/>`+pface(mood,0,fy,fk)})()}
+ if(k==='gadget'){const sp=s,hx=-16*sp,hy=-22*sp,hr=24*sp,ax=26*sp,ay=10*sp,ar=40*sp,lit=s<.15;
+  const part=(d,fill,tr)=>`<g transform="${tr}"><path d="${d}" transform="translate(0 4)" fill="rgba(31,42,58,.16)"/><path d="${d}" fill="#fffdf7" stroke="#fffdf7" stroke-width="10" stroke-linejoin="round"/><path d="${d}" fill="${fill}"/></g>`;
+  const spring=`<path d="M0 -40 ${Array.from({length:5},(_,i)=>`l${i%2?6:-6} -4`).join(' ')}" stroke="#8a96a3" stroke-width="2.5" fill="none" transform="translate(${hx} ${hy}) rotate(${hr+Math.sin(t*9)*25*sp} 0 -38)"/>`;
+  return part('M-28 -6 h56 v42 h-56Z','#c9d3dc','')+part('M28 4 h14 v10 h-14Z','#aeb9c4',`translate(${ax} ${ay}) rotate(${ar} 28 9)`)+part('M-42 4 h14 v10 h-14Z','#aeb9c4','')+
+   spring+part('M-24 -40 h48 v32 h-48Z','#c9d3dc',`translate(${hx} ${hy}) rotate(${hr} 0 -24)`)+
+   `<g transform="translate(${hx} ${hy}) rotate(${hr} 0 -24)"><rect x="-18" y="-35" width="36" height="22" rx="4" fill="${lit?'#9fe0d0':'#5b6670'}"/>${lit?'<circle cx="0" cy="-37" r="0"/>':''}</g>`+
+   `<path d="M-6 -2 l6 10 l-4 8 l6 10" stroke="#5b6670" stroke-width="2.5" fill="none" opacity="${clamp(s*1.4)}"/>`+(lit?`<circle cx="0" cy="-44" r="5" fill="#f4c542" opacity=".9"/>`:'')+pface(mood,hx,hy-24,.75)}
+ /* puzzle: 4 pieces of a square, jumbled and spinning when unsolved */
+ const pc=[[-20,-20,'#e8845f'],[20,-20,'#f4c542'],[-20,20,'#5f9fd6'],[20,20,'#9a6ad6']];let o='';
+ pc.forEach((q,i)=>{const jx=[-38,30,-26,40][i]*s,jy=[-28,-36,30,22][i]*s,rot=s*([50,-70,120,-40][i]+t*[40,-55,35,-45][i]);
+  const d='M-19 -19 h14 a5 5 0 0 1 10 0 h14 v14 a5 5 0 0 1 0 10 v14 h-38Z';
+  o+=`<g transform="translate(${q[0]+jx} ${q[1]+jy}) rotate(${rot})"><path d="${d}" transform="translate(0 4)" fill="rgba(31,42,58,.16)"/><path d="${d}" fill="#fffdf7" stroke="#fffdf7" stroke-width="8" stroke-linejoin="round"/><path d="${d}" fill="${q[2]}"/></g>`});
+ return o+pface(mood,0,s>.3?-58:-2,.85)}
+const solveS=(t,h)=>1-ease(clamp((t-h)/.5)),moodAt=(t,h)=>t<h?'stub':t<h+.3?'dizzy':'happy';
 function seg(tr,t){let i=0;while(i+1<tr.length&&t>=tr[i+1][0])i++;return i}
 function pose(c,E,tr,t){const i=seg(tr,t),s=tr[i][0],h=t-s,k=i?ease(clamp(h/.35)):1;
  const cur=E[tr[i][1]][2](c,h,k),pv=i?E[tr[i-1][1]][2](c,Math.max(0,s-tr[i-1][0]),1):cur;
@@ -340,8 +372,8 @@ function render(t){
  bugs.forEach((b,i)=>{
   let x,y,op=1,front=false,xr=0,S=b.s;
   if(b.big){const rise=clamp((t-3)/.6);x=HX;y=HY+60-rise*150;
-   if(t>4.4){const k=ease(clamp((t-4.4)/1.1));x=lerp(HX,P0[0],k);y=lerp(y,P0[1],k);front=true}
-   if(t>HIT){const d=t-HIT,pre=clamp(d/.5);x=P0[0]+Math.sin(d*70)*6*pre+d*20;y=P0[1]+Math.cos(d*55)*4*pre;S=b.s*(1+.18*pre);xr=Math.sin(d*40)*8*pre;
+   if(t>4.4){const k=ease(clamp((t-4.4)/1.1));x=lerp(HX,P0[0],k);y=lerp(y,P0[1],k)-Math.abs(Math.sin(k*Math.PI*3))*40*(1-k);xr=-k*200;front=true}
+   if(t>HIT){const d=t-HIT,pre=clamp(d/.5);x=P0[0];y=P0[1];S=b.s;xr=-200+Math.sin(d*12)*6*(1-pre);
     if(t>SPLIT){const q=clamp((t-SPLIT)/.15);S=b.s*(1.18+q*.5);op=1-q}}
    if(t<3)op=0}
   else{const rest=[1250+i*80,600-(i%2)*50],tgt=cast[b.target];front=true;
@@ -349,15 +381,19 @@ function render(t){
    else{const k=clamp((t-SPLIT)/.8),e=ease(k);x=lerp(P0[0],rest[0],e);y=lerp(P0[1],rest[1],e)-Math.sin(k*Math.PI)*(140+i*30);xr=(1-e)*540*(i%2?-1:1);
     y+=Math.sin(t*2.6+i)*6;
     if(t>b.go){const k2=ease(clamp((t-b.go)/.6)),sw=Math.sin(k2*Math.PI)*60;const oy=b.target===1?80:150;x=lerp(rest[0],tgt.x+120,k2);y=lerp(rest[1],tgt.y-oy,k2)-sw}
-    const hit=b.tr[2][0];if(t>hit){const d=t-hit;const oy=b.target===1?80:150;x=tgt.x+120+d*520;y=tgt.y-oy-d*300+d*d*120;op=1-clamp((d-.8)/.4)}}}
-  (front?bf:bb).appendChild(b.g);
-  if(op<=0){b.g.setAttribute('opacity',0);return}
-  drawChar(b,t,x,y,S,op,xr)});
+    const hit=b.tr[2][0];if(t>hit){const d=Math.max(0,t-hit-.6);const oy=b.target===1?80:150;x=tgt.x+120+d*60;y=tgt.y-oy-d*90+Math.sin(t*3)*4;op=1-clamp((d-.9)/.5)}}}
+  (front?bf:bb).appendChild(b.g);b.lx=x;b.ly=y;
+  if(op<=0){b.g.setAttribute('opacity',0);b.g.innerHTML='';return}
+  const h=b.big?HIT:b.tr[2][0],st=solveS(t,h),md=moodAt(t,h),sc=b.big?2.1:1.55;
+  const wob=st>.5?Math.sin(t*5+i)*4:0,cab=b.kind==='knot'||b.kind==='wires';b.rot=cab?xr:0;b.g.setAttribute('opacity',op);b.g.setAttribute('transform',`translate(${x} ${y}) rotate(${(cab?0:xr)+wob}) scale(${sc*(b.big?S/b.s:1)})`);
+  b.g.innerHTML=problem(b,t,st,md)});
  {const d=t-SPLIT;if(d>0&&d<.5){const o=1-d/.5;for(let j=0;j<8;j++){const an=j*Math.PI/4,r=40+d*260;rings+=star(P0[0]+Math.cos(an)*r,P0[1]+Math.sin(an)*r,1.6*o,'#fffdf7',o)}}}
- cast.forEach(a=>{const r=a.ring,d=t-r.at;if(d<0||d>.9)return;
+ cast.forEach((a,ci)=>{const r=a.ring,d=t-r.at;if(d<0||d>.75)return;
   const tab=a.c===TEACH?{x:0,y:116}:{x:a.c.tab.x+30*a.c.tab.s,y:a.c.tab.y+21*a.c.tab.s};
-  const cx=a.x+tab.x*a.s,cy=a.y+tab.y*a.s,R=(r.big?440:400)*ease(clamp(d/.9)),o=1-clamp(d/.9);
-  rings+=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${W}" stroke-width="${24*o+2}" opacity="${o}"/><circle cx="${cx}" cy="${cy}" r="${R*.92}" fill="none" stroke="${r.col}" stroke-width="${14*o+3}" opacity="${o}"/><circle cx="${cx}" cy="${cy}" r="${R*.6}" fill="none" stroke="${r.col}" stroke-width="${5*o}" opacity="${o*.6}"/>`});
+  const cx=a.x+tab.x*a.s,cy=a.y+tab.y*a.s,tb=ci===0?bugs[0]:bugs.find(q=>q.target===ci);if(!tb||tb.lx==null)return;
+  const o=clamp(d/.12)*(1-clamp((d-.5)/.25)),tx=tb.lx,ty=tb.ly,w=r.big?1.4:1,reach=clamp(d/.18),ex=lerp(cx,tx,reach),ey=lerp(cy,ty,reach);
+  rings+=`<path d="M${cx} ${cy} L${ex} ${ey}" stroke="${W}" stroke-width="${22*w*o}" stroke-linecap="round" opacity="${o}"/><path d="M${cx} ${cy} L${ex} ${ey}" stroke="${r.col}" stroke-width="${12*w*o}" stroke-linecap="round" opacity="${o}"/><path d="M${cx} ${cy} L${ex} ${ey}" stroke="#fff" stroke-width="${3*w*o}" stroke-linecap="round" opacity="${o*.9}" stroke-dasharray="14 10" stroke-dashoffset="${-t*200}"/><circle cx="${cx}" cy="${cy}" r="${14*w*o}" fill="${r.col}" opacity="${o*.6}"/>`;
+  const cd=d-.4;if(cd>0&&cd<.35){const q=cd/.35;for(let j=0;j<8;j++){const an=j*Math.PI/4,rr=30*w+q*70*w;rings+=star(tx+Math.cos(an)*rr,ty+Math.sin(an)*rr,1.3*w*(1-q),j%2?r.col:'#fffdf7',1-q)}}});
  fx.innerHTML=rings;
 }
 const WX=1800;
