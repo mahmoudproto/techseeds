@@ -101,9 +101,9 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
         <span>{t.login.code}</span>
         <input
           className="input"
-          type="password"
+          type="text"
           inputMode="numeric"
-          autoComplete="one-time-code"
+          autoComplete="off"
           dir="ltr"
           value={code}
           onChange={(e) => {
