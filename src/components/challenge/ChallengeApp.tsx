@@ -23,6 +23,7 @@ import {
   type StreakDay,
 } from '@/lib/challenge/points';
 import { loadLog, loadSession, saveLog, saveSession, seedTestWeek } from '@/lib/challenge/store';
+import { remoteLoad, remoteLogin, remoteSave } from '@/lib/challenge/remote';
 
 const POINT_VALUES = { streak: POINTS.streakBonus, perfect: POINTS.perfectWeekBonus };
 
@@ -37,16 +38,24 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
     // Read the date and the saved login only in the browser, after the first render.
     const now = todayIn();
     setToday(now);
-    const id = loadSession();
-    const found = TEST_ACCOUNTS.find((a) => a.id === id) ?? null;
-    if (found && found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, now);
-    setAccount(found);
+    const saved = loadSession();
+    if (saved && typeof saved === 'object' && saved.source === 'sheet') {
+      setAccount(saved);
+    } else {
+      const found = TEST_ACCOUNTS.find((a) => a.id === saved) ?? null;
+      if (found && found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, now);
+      setAccount(found);
+    }
     setReady(true);
   }, []);
 
   function signIn(found: ChallengeAccount) {
-    if (found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, today);
-    saveSession(found.id);
+    if (found.source === 'sheet') {
+      saveSession(found);
+    } else {
+      if (found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, today);
+      saveSession(found.id);
+    }
     setAccount(found);
   }
 
@@ -59,7 +68,7 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
     <div className="shell shell--narrow ch">
       <h1 className="ch__title">{t.title}</h1>
       <p className="ch__intro">{t.intro}</p>
-      <p className="ch__preview" role="note">{t.preview}</p>
+      <p className="ch__preview" role="note">{account?.source === 'sheet' ? t.previewSheet : t.preview}</p>
       {!ready ? (
         <div className="ch__loading" aria-busy="true" />
       ) : account ? (
@@ -74,15 +83,31 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
 function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccount) => void }) {
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<'login' | 'offline' | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
+    if (busy) return;
     const p = digitsOnly(phone);
     const c = digitsOnly(code);
-    const found = TEST_ACCOUNTS.find((a) => a.phone === p && a.code === c);
-    if (found) onSignIn(found);
-    else setError(true);
+    setBusy(true);
+    setError(null);
+    const result = await remoteLogin({ phone: p, code: c });
+    setBusy(false);
+    if (result.status === 'ok') {
+      const { id, kids } = result.data.family;
+      onSignIn({ id, phone: p, code: c, kids, source: 'sheet' });
+      return;
+    }
+    if (result.status === 'off') {
+      // The sheets are not connected yet: use the test accounts.
+      const found = TEST_ACCOUNTS.find((a) => a.phone === p && a.code === c);
+      if (found) onSignIn(found);
+      else setError('login');
+      return;
+    }
+    setError(result.status === 'login' ? 'login' : 'offline');
   }
 
   return (
@@ -100,7 +125,7 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
           value={phone}
           onChange={(e) => {
             setPhone(e.target.value);
-            setError(false);
+            setError(null);
           }}
         />
       </label>
@@ -115,16 +140,16 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
           value={code}
           onChange={(e) => {
             setCode(e.target.value);
-            setError(false);
+            setError(null);
           }}
         />
       </label>
       {error && (
         <p className="ch-login__error" role="alert">
-          {t.login.error}
+          {error === 'offline' ? t.login.offline : t.login.error}
         </p>
       )}
-      <button className="btn btn--block" type="submit">
+      <button className="btn btn--block" type="submit" disabled={busy} aria-busy={busy}>
         {t.login.submit}
       </button>
       <div className="ch-login__test">
@@ -252,19 +277,37 @@ function KidCard({
   today: string;
 }) {
   const [log, setLog] = useState<ChildLog>(() => loadLog(account.id, kid.id));
+  const [syncFailed, setSyncFailed] = useState(false);
+  const fromSheet = account.source === 'sheet';
+  const credentials = { phone: account.phone, code: account.code };
+
+  useEffect(() => {
+    // A sheet account shows the copy kept on this device first, then the sheet's.
+    if (!fromSheet) return;
+    let live = true;
+    remoteLoad({ phone: account.phone, code: account.code }, kid.id).then((result) => {
+      if (!live || result.status !== 'ok') return;
+      setLog(result.data.log);
+      saveLog(account.id, kid.id, result.data.log);
+    });
+    return () => {
+      live = false;
+    };
+  }, [fromSheet, account.id, account.phone, account.code, kid.id]);
 
   function toggle(day: string, rule: RuleId) {
-    setLog((prev) => {
-      const entry = { ...(prev[day] ?? {}) };
-      const mark = nextMark(entry[rule]);
-      if (mark) entry[rule] = mark;
-      else delete entry[rule];
-      const next = { ...prev };
-      if (Object.keys(entry).length) next[day] = entry;
-      else delete next[day];
-      saveLog(account.id, kid.id, next);
-      return next;
-    });
+    const entry = { ...(log[day] ?? {}) };
+    const mark = nextMark(entry[rule]);
+    if (mark) entry[rule] = mark;
+    else delete entry[rule];
+    const next = { ...log };
+    if (Object.keys(entry).length) next[day] = entry;
+    else delete next[day];
+    setLog(next);
+    saveLog(account.id, kid.id, next);
+    if (fromSheet) {
+      remoteSave(credentials, kid.id, day, entry).then((result) => setSyncFailed(result.status !== 'ok'));
+    }
   }
 
   const revealed = isWeekRevealed(days, log, today);
@@ -344,6 +387,11 @@ function KidCard({
           {revealed ? t.box.total : t.box.soFar} <strong>{revealed ? score.total : score.rulePoints + score.streakBonus}</strong>
         </span>
       </p>
+      {syncFailed && (
+        <p className="ch-kid__sync" role="alert">
+          {t.syncError}
+        </p>
+      )}
     </section>
   );
 }

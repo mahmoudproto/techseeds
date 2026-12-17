@@ -5,6 +5,7 @@
  */
 
 import { addDays, weekDays, weekStart, type ChildLog } from './points';
+import type { ChallengeAccount } from './content';
 
 const PREFIX = 'ts-challenge:v1';
 
@@ -34,12 +35,13 @@ export function saveLog(accountId: string, kidId: string, log: ChildLog) {
   write(`${PREFIX}:log:${accountId}:${kidId}`, log);
 }
 
-export function loadSession(): string | null {
-  return read<string | null>(`${PREFIX}:session`, null);
+/** A test account is saved by its id; a sheet account is saved whole, so a reload skips the login. */
+export function loadSession(): string | ChallengeAccount | null {
+  return read<string | ChallengeAccount | null>(`${PREFIX}:session`, null);
 }
 
-export function saveSession(accountId: string | null) {
-  write(`${PREFIX}:session`, accountId);
+export function saveSession(account: string | ChallengeAccount | null) {
+  write(`${PREFIX}:session`, account);
 }
 
 /**

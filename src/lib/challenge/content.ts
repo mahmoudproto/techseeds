@@ -18,6 +18,8 @@ export interface ChallengeAccount {
   /** Login code the academy gives the family. */
   code: string;
   kids: ChallengeKid[];
+  /** 'sheet' when the account came from the Google Sheet, not the test list. */
+  source?: 'sheet';
 }
 
 /**
@@ -67,6 +69,9 @@ export interface ChallengeText {
   title: string;
   intro: string;
   preview: string;
+  previewSheet: string;
+  /** Shown under a child's card when a change could not reach the sheet. */
+  syncError: string;
   rules: Record<RuleId, { full: string; short: string; icon: string }>;
   days: string[];
   login: {
@@ -76,6 +81,7 @@ export interface ChallengeText {
     code: string;
     submit: string;
     error: string;
+    offline: string;
     testTitle: string;
     testLine: (phone: string, code: string, kids: number) => string;
   };
@@ -123,6 +129,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     title: 'تحدي الشاشات الأسبوعي',
     intro: 'سجّل كل يوم التزام طفلك بالتحدي. كل 3 أيام ورا بعض يلتزم فيهم بالقواعد التلاتة بياخد 3 نقاط زيادة، ومكافأة يوم الخميس مفاجأة في الصندوق.',
     preview: 'نسخة تجريبية: اللي بتسجّله بيتحفظ على الجهاز ده بس.',
+    previewSheet: 'نسخة تجريبية: اللي بتسجّله بيتحفظ في شيت الأكاديمية.',
+    syncError: 'آخر تعديل ما اتحفظش. اتأكد من النت ودوس تاني.',
     rules: {
       bedtime: { full: 'كل الأجهزة والشاشات مقفولة الساعة 10:30 بالليل', short: 'قفل 10:30', icon: '🌙' },
       games: { full: 'ألعاب ساعة واحدة في اليوم بالكتير', short: 'ألعاب ساعة', icon: '🎮' },
@@ -136,6 +144,7 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       code: 'كود الدخول',
       submit: 'دخول',
       error: 'الرقم أو الكود مش صحيح.',
+      offline: 'مش قادرين نوصل دلوقتي. جرّب تاني بعد شوية.',
       testTitle: 'حسابات تجريبية للمعاينة',
       testLine: (phone, code, kids) => `${phone} · كود ${code} · ${kids === 1 ? 'طفل واحد' : `${kids} أطفال`}`,
     },
@@ -187,6 +196,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     title: 'Weekly screen challenge',
     intro: "Log your child's challenge every day. Each 3 days in a row with all three rules kept earn 3 extra points, and Thursday's reward is a surprise in the box.",
     preview: 'Preview: what you log is saved on this device only.',
+    previewSheet: 'Preview: what you log is saved to the academy’s sheet.',
+    syncError: 'Your last change wasn’t saved. Check your connection and tap again.',
     rules: {
       bedtime: { full: 'All devices and screens off at 10:30 PM', short: 'Off 10:30', icon: '🌙' },
       games: { full: 'Games: 1 hour a day at most', short: 'Games 1h', icon: '🎮' },
@@ -200,6 +211,7 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       code: 'Login code',
       submit: 'Sign in',
       error: 'That number or code is not right.',
+      offline: 'We can’t connect right now. Please try again in a moment.',
       testTitle: 'Test accounts for the preview',
       testLine: (phone, code, kids) => `${phone} · code ${code} · ${kids === 1 ? '1 child' : `${kids} children`}`,
     },
