@@ -16,9 +16,7 @@ export const RULE_IDS: RuleId[] = ['bedtime', 'games', 'social'];
 export const POINTS = {
   /** Each rule met on a day. */
   perRule: 1,
-  /** Every run of this many days in a row with all rules met... */
-  streakDays: 3,
-  /** ...earns this bonus. */
+  /** Each streak group (Fri-Sun, Mon-Wed) with all rules met every day earns this bonus. */
   streakBonus: 3,
   /** All seven days with all rules met. */
   perfectWeekBonus: 8,
@@ -89,27 +87,67 @@ export interface WeekScore {
   perfectDays: number;
 }
 
+/**
+ * The week's streak groups, by day index: Fri-Sun and Mon-Wed. Each group with all
+ * three rules kept on every day earns the streak bonus. Thursday (index 6) closes
+ * the week: if all seven days are perfect it earns the perfect-week bonus.
+ */
+export const STREAK_GROUPS: number[][] = [
+  [0, 1, 2],
+  [3, 4, 5],
+];
+export const FINAL_DAY = 6;
+
+/** Whether the streak group holding day `index` is complete (every day perfect). */
+export function groupComplete(group: number[], days: string[], log: ChildLog): boolean {
+  return group.every((i) => isPerfectDay(log[days[i]]));
+}
+
 export function weekScore(days: string[], log: ChildLog): WeekScore {
   let rulePoints = 0;
-  let streakBonus = 0;
   let perfectDays = 0;
-  let run = 0;
   for (const day of days) {
     const entry = log[day];
     rulePoints += dayPoints(entry);
-    if (isPerfectDay(entry)) {
-      perfectDays += 1;
-      run += 1;
-      if (run === POINTS.streakDays) {
-        streakBonus += POINTS.streakBonus;
-        run = 0;
-      }
-    } else {
-      run = 0;
-    }
+    if (isPerfectDay(entry)) perfectDays += 1;
   }
+  const streakBonus = STREAK_GROUPS.filter((g) => groupComplete(g, days, log)).length * POINTS.streakBonus;
   const perfectWeekBonus = perfectDays === days.length ? POINTS.perfectWeekBonus : 0;
   return { rulePoints, streakBonus, perfectWeekBonus, total: rulePoints + streakBonus + perfectWeekBonus, perfectDays };
+}
+
+/** How one day sits in the streak row: its points and the links to its neighbours. */
+export interface StreakDay {
+  points: number;
+  perfect: boolean;
+  /** This day and the next one are in the same group. */
+  linkedToNext: boolean;
+  /** ...and both are perfect, so the link lights up. */
+  linkLit: boolean;
+  /** Last day of a group: where the streak bonus shows. */
+  groupEnd: boolean;
+  /** The group ending here is complete. */
+  bonusEarned: boolean;
+  /** Thursday, the day with the ring around it. */
+  final: boolean;
+}
+
+export function streakRow(days: string[], log: ChildLog): StreakDay[] {
+  return days.map((day, i) => {
+    const group = STREAK_GROUPS.find((g) => g.includes(i));
+    const nextInGroup = !!group && group.includes(i + 1);
+    const perfect = isPerfectDay(log[day]);
+    const groupEnd = !!group && group[group.length - 1] === i;
+    return {
+      points: dayPoints(log[day]),
+      perfect,
+      linkedToNext: nextInGroup,
+      linkLit: nextInGroup && perfect && isPerfectDay(log[days[i + 1]]),
+      groupEnd,
+      bonusEarned: groupEnd && !!group && groupComplete(group, days, log),
+      final: i === FINAL_DAY,
+    };
+  });
 }
 
 /** The most a child can earn in one week. */

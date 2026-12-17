@@ -4,6 +4,7 @@ import {
   digitsOnly,
   isWeekRevealed,
   savedPoints,
+  streakRow,
   todayIn,
   weekDays,
   weekScore,
@@ -51,6 +52,22 @@ describe('challenge points', () => {
   it('gives a streak bonus only for 3 perfect days in a row', () => {
     const broken = week([ALL, ALL, { ...ALL, games: 'missed' }, ALL, ALL, ALL, undefined]);
     expect(weekScore(days, broken)).toMatchObject({ rulePoints: 17, streakBonus: 3, perfectWeekBonus: 0, total: 20 });
+  });
+
+  it('gives the streak bonus only for the fixed groups Fri-Sun and Mon-Wed', () => {
+    const offset = week([undefined, ALL, ALL, ALL, undefined, undefined, undefined]); // Sat-Mon
+    expect(weekScore(days, offset).streakBonus).toBe(0);
+    const firstGroup = week([ALL, ALL, ALL]);
+    expect(weekScore(days, firstGroup).streakBonus).toBe(3);
+  });
+
+  it('lights the links between perfect days in the same group', () => {
+    const row = streakRow(days, week([ALL, ALL, { ...ALL, social: 'missed' }, ALL, ALL, ALL, ALL]));
+    expect(row.map((d) => d.linkLit)).toEqual([true, false, false, true, true, false, false]);
+    expect(row.map((d) => d.linkedToNext)).toEqual([true, true, false, true, true, false, false]);
+    expect(row.map((d) => d.bonusEarned)).toEqual([false, false, false, false, false, true, false]);
+    expect(row[6].final).toBe(true);
+    expect(row[2].points).toBe(2);
   });
 
   it('opens the box when every day is logged or the week is over', () => {

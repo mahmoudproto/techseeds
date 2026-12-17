@@ -43,15 +43,25 @@ export function saveSession(accountId: string | null) {
 }
 
 /**
- * Test data only: fills last week for the first test child, so the preview
- * shows an opened surprise box straight away.
+ * Test data only: fills last week, and this week up to yesterday, for the first
+ * test child, so the preview shows an opened box and a streak in progress.
+ * Each week is filled only if nothing was logged in it yet.
  */
 export function seedTestWeek(accountId: string, kidId: string, today: string) {
-  if (Object.keys(loadLog(accountId, kidId)).length > 0) return;
+  const log = loadLog(accountId, kidId);
+  const empty = (days: string[]) => days.every((d) => !log[d]);
   const lastWeek = weekDays(addDays(weekStart(today), -7));
-  const log: ChildLog = {};
-  lastWeek.forEach((day, i) => {
-    log[day] = { bedtime: 'met', games: i === 4 ? 'missed' : 'met', social: 'met' };
-  });
+  if (empty(lastWeek)) {
+    lastWeek.forEach((day, i) => {
+      log[day] = { bedtime: 'met', games: i === 4 ? 'missed' : 'met', social: 'met' };
+    });
+  }
+  const thisWeek = weekDays(weekStart(today)).filter((d) => d < today);
+  if (empty(thisWeek)) {
+    thisWeek.forEach((day, i) => {
+      // Fri-Mon kept in full; Tuesday misses one rule, so the second link stays dim.
+      log[day] = { bedtime: 'met', games: 'met', social: i === 4 ? 'missed' : 'met' };
+    });
+  }
   saveLog(accountId, kidId, log);
 }

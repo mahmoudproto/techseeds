@@ -96,6 +96,12 @@ export interface ChallengeText {
     streak: string;
     perfect: string;
     total: string;
+    soFar: string;
+  };
+  streak: {
+    label: string;
+    aria: string;
+    dayLabel: (day: string, points: number, bonus: boolean | null) => string;
   };
   saved: (n: number) => string;
   prizes: {
@@ -115,7 +121,7 @@ const EN_DAYS = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
 export const CHALLENGE: Record<Lang, ChallengeText> = {
   ar: {
     title: 'تحدي الشاشات الأسبوعي',
-    intro: 'سجّل كل يوم التزام طفلك بالتحدي. النقاط بتفضل مستخبية في صندوق المفاجأة لحد ما الأسبوع يخلص.',
+    intro: 'سجّل كل يوم التزام طفلك بالتحدي. كل 3 أيام ورا بعض يلتزم فيهم بالقواعد التلاتة بياخد 3 نقاط زيادة، ومكافأة يوم الخميس مفاجأة في الصندوق.',
     preview: 'نسخة تجريبية: اللي بتسجّله بيتحفظ على الجهاز ده بس.',
     rules: {
       bedtime: { full: 'كل الأجهزة والشاشات مقفولة الساعة 10:30 بالليل', short: 'قفل 10:30', icon: '🌙' },
@@ -148,9 +154,16 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       closed: 'بيتفتح لما الأسبوع يخلص',
       open: 'نقاط الأسبوع',
       rules: 'نقاط الأيام',
-      streak: 'مكافأة 3 أيام ورا بعض',
-      perfect: 'مكافأة الأسبوع الكامل',
+      streak: 'مكافأة السلسلة',
+      perfect: 'مفاجأة الأسبوع الكامل',
       total: 'المجموع',
+      soFar: 'لحد دلوقتي',
+    },
+    streak: {
+      label: 'السلسلة',
+      aria: 'نقاط كل يوم وسلسلة الأيام',
+      dayLabel: (day, points, bonus) =>
+        `${day}: ${points} نقاط${bonus === null ? '' : bonus ? '، كسب مكافأة السلسلة' : '، كمّل السلسلة علشان المكافأة'}`,
     },
     saved: (n) => `رصيد النقاط: ${n}`,
     prizes: {
@@ -165,14 +178,14 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       title: 'إزاي النقاط بتتحسب',
       lines: [
         'نقطة لكل قاعدة التزم بيها في اليوم (3 نقاط في اليوم بالكتير).',
-        '3 نقاط مكافأة لكل 3 أيام ورا بعض التزم فيهم بالقواعد التلاتة.',
-        '8 نقاط مكافأة لو الأسبوع كله كامل. أقصى مجموع في الأسبوع 35 نقطة.',
+        '3 نقاط مكافأة لو التزم بالقواعد التلاتة من الجمعة للحد، و3 تانيين من الاتنين للأربع.',
+        'لو الأسبوع كله كامل لحد الخميس، بيكسب مكافأة مفاجأة بتظهر لما الصندوق يتفتح. أقصى مجموع في الأسبوع 35 نقطة.',
       ],
     },
   },
   en: {
     title: 'Weekly screen challenge',
-    intro: "Log your child's challenge every day. The points stay hidden in the surprise box until the week ends.",
+    intro: "Log your child's challenge every day. Each 3 days in a row with all three rules kept earn 3 extra points, and Thursday's reward is a surprise in the box.",
     preview: 'Preview: what you log is saved on this device only.',
     rules: {
       bedtime: { full: 'All devices and screens off at 10:30 PM', short: 'Off 10:30', icon: '🌙' },
@@ -205,9 +218,16 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       closed: 'Opens when the week ends',
       open: "This week's points",
       rules: 'Daily points',
-      streak: '3 days in a row bonus',
-      perfect: 'Perfect week bonus',
+      streak: 'Streak bonus',
+      perfect: 'Perfect week surprise',
       total: 'Total',
+      soFar: 'So far',
+    },
+    streak: {
+      label: 'Streak',
+      aria: 'Points for each day and the streak',
+      dayLabel: (day, points, bonus) =>
+        `${day}: ${points} points${bonus === null ? '' : bonus ? ', streak bonus earned' : ', finish the streak for the bonus'}`,
     },
     saved: (n) => `Points saved: ${n}`,
     prizes: {
@@ -222,8 +242,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       title: 'How points work',
       lines: [
         'One point for each rule kept that day (3 a day at most).',
-        'A 3-point bonus for every 3 days in a row with all three rules kept.',
-        'An 8-point bonus for a perfect week. The most a week can give is 35 points.',
+        'A 3-point bonus for all three rules kept Friday to Sunday, and another for Monday to Wednesday.',
+        'A perfect week through Thursday earns a surprise bonus that shows when the box opens. The most a week can give is 35 points.',
       ],
     },
   },

@@ -4,6 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/site-content';
 import { CHALLENGE, PRIZES, TEST_ACCOUNTS, WEEKS_BACK, type ChallengeAccount, type ChallengeKid, type ChallengeText } from '@/lib/challenge/content';
 import {
+  POINTS,
   RULE_IDS,
   addDays,
   dayOfMonth,
@@ -11,6 +12,7 @@ import {
   digitsOnly,
   isWeekRevealed,
   savedPoints,
+  streakRow,
   todayIn,
   weekDays,
   weekScore,
@@ -18,8 +20,11 @@ import {
   type ChildLog,
   type Mark,
   type RuleId,
+  type StreakDay,
 } from '@/lib/challenge/points';
 import { loadLog, loadSession, saveLog, saveSession, seedTestWeek } from '@/lib/challenge/store';
+
+const POINT_VALUES = { streak: POINTS.streakBonus, perfect: POINTS.perfectWeekBonus };
 
 /** The parents' screen-time challenge: login, then one section per child. */
 export default function ChallengeApp({ lang }: { lang: Lang }) {
@@ -33,7 +38,9 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
     const now = todayIn();
     setToday(now);
     const id = loadSession();
-    setAccount(TEST_ACCOUNTS.find((a) => a.id === id) ?? null);
+    const found = TEST_ACCOUNTS.find((a) => a.id === id) ?? null;
+    if (found && found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, now);
+    setAccount(found);
     setReady(true);
   }, []);
 
@@ -325,17 +332,85 @@ function KidCard({
             </Fragment>
           );
         })}
+
+        <StreakRow t={t} days={days} row={streakRow(days, log)} revealed={revealed} perfectWeek={score.perfectWeekBonus > 0} />
       </div>
 
-      {revealed && (
-        <p className="ch-breakdown">
-          <span>{t.box.rules} {score.rulePoints}</span>
-          <span>{t.box.streak} {score.streakBonus}</span>
-          <span>{t.box.perfect} {score.perfectWeekBonus}</span>
-          <strong>{t.box.total} {score.total}</strong>
-        </p>
-      )}
+      <p className="ch-breakdown" aria-live="polite">
+        <span>{t.box.rules} <strong>{score.rulePoints}</strong></span>
+        <span>{t.box.streak} <strong>{score.streakBonus}</strong></span>
+        {revealed && <span>{t.box.perfect} <strong>{score.perfectWeekBonus}</strong></span>}
+        <span className="ch-breakdown__total">
+          {revealed ? t.box.total : t.box.soFar} <strong>{revealed ? score.total : score.rulePoints + score.streakBonus}</strong>
+        </span>
+      </p>
     </section>
+  );
+}
+
+/**
+ * The streak row under the circles: each day's points, white links between the days
+ * of each 3-day group, and a white ring around Thursday, so parents can see what
+ * keeping the chain going will earn.
+ */
+function StreakRow({
+  t,
+  days,
+  row,
+  revealed,
+  perfectWeek,
+}: {
+  t: ChallengeText;
+  days: string[];
+  row: StreakDay[];
+  revealed: boolean;
+  perfectWeek: boolean;
+}) {
+  return (
+    <>
+      <span className="ch-rule ch-rule--streak">
+        <span className="ch-rule__icon" aria-hidden="true">🔗</span>
+        <span className="ch-rule__text">{t.streak.label}</span>
+      </span>
+      <ol className="ch-streak" aria-label={t.streak.aria}>
+        {row.map((d, i) => {
+          const classes = [
+            'ch-node',
+            d.perfect ? 'ch-node--perfect' : d.points > 0 ? 'ch-node--some' : '',
+            d.final ? 'ch-node--final' : '',
+            d.final && revealed && perfectWeek ? 'ch-node--won' : '',
+          ]
+            .filter(Boolean)
+            .join(' ');
+          let tag: React.ReactNode = null;
+          if (d.groupEnd) {
+            tag = (
+              <span className={`ch-tag${d.bonusEarned ? ' ch-tag--earned' : ''}`}>
+                +{POINT_VALUES.streak}
+              </span>
+            );
+          } else if (d.final) {
+            tag = (
+              <span className={`ch-tag ch-tag--final${revealed && perfectWeek ? ' ch-tag--earned' : ''}`}>
+                {revealed && perfectWeek ? `+${POINT_VALUES.perfect}` : '?'}
+              </span>
+            );
+          }
+          return (
+            <li
+              key={days[i]}
+              className={`ch-streak__day${d.linkedToNext ? ' ch-streak__day--linked' : ''}${d.linkLit ? ' ch-streak__day--lit' : ''}`}
+            >
+              <span className={classes}>
+                <span className="ch-node__dot">{d.points}</span>
+              </span>
+              {tag}
+              <span className="sr-only">{t.streak.dayLabel(`${t.days[i]} ${dayOfMonth(days[i])}`, d.points, d.groupEnd ? d.bonusEarned : null)}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </>
   );
 }
 

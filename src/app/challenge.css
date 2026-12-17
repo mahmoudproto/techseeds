@@ -346,7 +346,7 @@
 /* The surprise box */
 .ch-box {
   grid-column: 9;
-  grid-row: 1 / span 4;
+  grid-row: 1 / span 5;
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -468,7 +468,175 @@
 }
 
 .ch-breakdown strong {
+  font-family: var(--font-en);
   color: var(--green-dark);
+}
+
+.ch-breakdown__total {
+  margin-inline-start: auto;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.ch-breakdown__total strong {
+  font-size: 16px;
+}
+
+/* ---------- Streak row: daily points, white links, the Thursday ring ---------- */
+
+.ch-rule--streak {
+  align-self: center;
+}
+
+.ch-streak {
+  grid-column: 2 / span 7;
+  display: grid;
+  grid-template-columns: subgrid;
+  justify-self: stretch;
+  align-items: start;
+  margin: 4px 0 0;
+  padding: 12px 0 8px;
+  border-radius: var(--r-md);
+  background: var(--navy);
+  list-style: none;
+}
+
+.ch-streak__day {
+  --ch-dot: 24px;
+  --ch-gap: 4px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The link: a short white line from this day's dot to the next dot in the same group */
+.ch-streak__day--linked::after {
+  content: '';
+  position: absolute;
+  top: 14px; /* middle of the 30px node, less half the line */
+  inset-inline-start: calc(50% + var(--ch-dot) / 2);
+  width: calc(100% + var(--ch-gap) - var(--ch-dot));
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.ch-streak__day--lit::after {
+  background: #ffffff;
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.7);
+}
+
+.ch-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+}
+
+.ch-node__dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--ch-dot);
+  height: var(--ch-dot);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.75);
+  font-family: var(--font-en);
+  font-size: 12px;
+  font-weight: 700;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.ch-node--some .ch-node__dot {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+.ch-node--perfect .ch-node__dot {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+/* Thursday: the white ring around the last day */
+.ch-node--final::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+}
+
+.ch-node--won::before {
+  border-color: var(--yellow);
+  animation: ch-ring 1.6s ease-in-out infinite;
+}
+
+@keyframes ch-ring {
+  0%,
+  100% {
+    box-shadow: 0 0 6px rgba(248, 188, 23, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 14px rgba(248, 188, 23, 0.9);
+  }
+}
+
+/* The bonus under the last day of each group, and the surprise under Thursday */
+.ch-tag {
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  border: 1px dashed rgba(255, 255, 255, 0.45);
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-en);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.ch-tag--earned {
+  border: 1px solid var(--yellow);
+  background: var(--yellow);
+  color: var(--navy);
+  animation: ch-pop 0.4s var(--ease-out);
+}
+
+.ch-tag--final:not(.ch-tag--earned) {
+  border-style: solid;
+  border-color: #ffffff;
+  color: #ffffff;
+}
+
+@media (max-width: 420px) {
+  .ch-streak__day {
+    --ch-dot: 20px;
+    --ch-gap: 2px;
+  }
+
+  .ch-node {
+    width: 26px;
+    height: 26px;
+  }
+
+  .ch-streak__day--linked::after {
+    top: 12px;
+  }
+
+  .ch-node__dot {
+    font-size: 11px;
+  }
+
+  .ch-tag {
+    padding: 0 4px;
+    font-size: 10px;
+  }
 }
 
 .ch-how {
@@ -592,8 +760,13 @@
     box-shadow: 0 0 0 3px rgba(47, 168, 79, 0.3);
   }
 
+  .ch-node--won::before {
+    animation: none;
+  }
+
   .ch-box__lid,
-  .ch-box__total {
+  .ch-box__total,
+  .ch-tag--earned {
     transition: none;
     animation: none;
   }
