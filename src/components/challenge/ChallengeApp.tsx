@@ -735,7 +735,7 @@ function KidCard({
           <strong>{t.extra.title}</strong>
           <ul>
             {extra.map((e, i) => (
-              <li key={`${e.at}-${i}`} className={e.points > 0 ? 'ch-extra--plus' : 'ch-extra--minus'} dir="auto">
+              <li key={`${e.at}-${i}`} className={e.points > 0 ? 'ch-extra--plus' : 'ch-extra--minus'}>
                 {t.extra.line(e.points, e.reason, e.at)}
               </li>
             ))}

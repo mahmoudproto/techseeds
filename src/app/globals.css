@@ -1789,3 +1789,31 @@ html[dir='rtl'] .footer__brand {
     transform: none;
   }
 }
+
+/* Header: menu links and buttons always stay on one line. The full row of links only
+   shows once there is room for it next to the buttons; below that, the menu button holds them. */
+.topnav__link,
+.header__actions .btn,
+.header__actions .btn span {
+  white-space: nowrap;
+}
+
+.header__actions {
+  flex: none;
+}
+
+@media (min-width: 1080px) {
+  .topnav {
+    gap: clamp(16px, 1.7vw, 26px);
+  }
+}
+
+@media (min-width: 1080px) and (max-width: 1179px) {
+  .topnav {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+}

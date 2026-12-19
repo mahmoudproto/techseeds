@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react';
 interface Item {
   href: string;
   label: string;
+  /** Shorter label for the desktop row, where room is tight. */
+  short?: string;
 }
 
 /** Header links, with a green line under the section the visitor is reading. */
@@ -53,7 +55,7 @@ export default function TopNav({ items, label }: { items: Item[]; label: string 
             className={`topnav__link${on ? ' topnav__link--on' : ''}`}
             aria-current={on ? 'true' : undefined}
           >
-            {item.label}
+            {item.short ?? item.label}
           </Link>
         );
       })}

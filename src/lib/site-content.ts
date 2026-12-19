@@ -24,7 +24,7 @@ export interface SiteContent {
   arrow: string;
   home: string;
   other: { label: string; href: string };
-  nav: { href: string; label: string }[];
+  nav: { href: string; label: string; short?: string }[];
   header: { test: string; whatsapp: string; menu: string };
   /** The card under the hero that points to the screen-time challenge page. */
   challengePromo: { title: string; text: string; cta: string; href: string };
@@ -70,7 +70,7 @@ const ar: SiteContent = {
     { href: '/#reviews', label: 'آراء الأهل' },
     { href: '/#faq', label: 'الأسئلة الشائعة' },
     { href: '/#workshop', label: 'ورشة الأهل' },
-    { href: '/challenge', label: 'تحدي الشاشات' },
+    { href: '/challenge', label: 'تحدي الشاشات', short: 'التحدي' },
   ],
   header: { test: 'اختبار مجاني', whatsapp: 'تواصل معنا', menu: 'القائمة' },
   challengePromo: {
@@ -288,7 +288,7 @@ const en: SiteContent = {
     { href: '/en#reviews', label: 'Reviews' },
     { href: '/en#faq', label: 'FAQ' },
     { href: '/en#workshop', label: 'Parents workshop' },
-    { href: '/en/challenge', label: 'Screen challenge' },
+    { href: '/en/challenge', label: 'Screen challenge', short: 'Challenge' },
   ],
   header: { test: 'Free test', whatsapp: 'Contact us', menu: 'Menu' },
   challengePromo: {

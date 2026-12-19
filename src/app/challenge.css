@@ -1327,3 +1327,29 @@
     background: #a92e25;
   }
 }
+
+/* Add and take away share one row: equal width, words never break onto a second line. */
+.ch-adjust__buttons {
+  flex-wrap: nowrap;
+}
+
+.ch-adjust__buttons .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+/* Teacher points list: every line sits on the page's side (right in Arabic, left in English),
+   whatever language the reason was typed in; the text inside still reads in its own direction. */
+.ch-extra li {
+  unicode-bidi: plaintext;
+}
+
+.ch-extra li {
+  text-align: left;
+}
+
+[dir='rtl'] .ch-extra li {
+  text-align: right;
+}
