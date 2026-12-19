@@ -84,7 +84,6 @@ export interface ChallengeText {
     offline: string;
     testTitle: string;
     testLine: (phone: string, code: string, kids: number) => string;
-    testChild: string;
   };
   logout: string;
   week: (from: string, to: string) => string;
@@ -148,7 +147,6 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       offline: 'مش قادرين نوصل دلوقتي. جرّب تاني بعد شوية.',
       testTitle: 'حسابات تجريبية للمعاينة',
       testLine: (phone, code, kids) => `${phone} · كود ${code} · ${kids === 1 ? 'طفل واحد' : `${kids} أطفال`}`,
-      testChild: 'YoussefTest · كود 1111 · دخول طالب (عرض فقط)',
     },
     logout: 'خروج',
     week: (from, to) => `من ${from} لـ ${to}`,
@@ -217,7 +215,6 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       offline: 'We can’t connect right now. Please try again in a moment.',
       testTitle: 'Test accounts for the preview',
       testLine: (phone, code, kids) => `${phone} · code ${code} · ${kids === 1 ? '1 child' : `${kids} children`}`,
-      testChild: 'YoussefTest · code 1111 · student login (view only)',
     },
     logout: 'Sign out',
     week: (from, to) => `${from} to ${to}`,

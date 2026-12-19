@@ -2,12 +2,14 @@
 
 The challenge page (`/challenge`, `/en/challenge`) keeps families and their daily marks in two Google Sheets in the academy's Drive:
 
-- **Accounts:** "Tech Seeds – تحدي الشاشات – الحسابات". One row per login, with these columns:
-  A رقم العائلة (family id) · B الاسم (whose login) · C الموبايل أو اسم الدخول (parent's phone, or a username like MoazGD) · D كود الدخول (code) · E رقم الطفل (child id) · F اسم الطفل · G اسم الطفل بالإنجليزي · H ملاحظات · I الدور (role).
-  - **ولي أمر (parent):** one row per child, same family id, phone and code on each. Can tick and change. An empty role also means parent.
-  - **طفل (child):** one row: family id and child id the same as on the parent's row, username in C, code in D. Sees only their own points.
-  - **مدرس (teacher):** one row: name, username, code, role. Leave family and child empty. Sees every child, view only.
-  The script refuses saves from child and teacher logins. Usernames and codes ignore spaces and capitals, so moazgd matches MoazGD.
+- **Accounts:** "Tech Seeds – تحدي الشاشات – الحسابات", with two tabs. Keep them in this order.
+  - **First tab, الدخول (logins):** one row per login. A الدور (role) · B الاسم (name) · C الموبايل أو اسم الدخول (parent's phone, or a username like MoazGD) · D كود الدخول (code) · E رقم العائلة (family id) · F رقم الطفل (child id, students only) · G ملاحظات.
+    - **ولي أمر (parent):** one row, with the family id. Sees and ticks every child of that family. An empty role also means parent.
+    - **طفل (child):** one row, with the family id and the child id. Sees only that child.
+    - **مدرس (teacher):** one row, no family. Sees every child.
+    - Children and teachers are view only, and the script refuses their saves. Usernames and codes ignore spaces and capitals.
+  - **Second tab, الأطفال (kids):** one row per child. A رقم العائلة · B رقم الطفل · C اسم الطفل · D اسم الطفل بالإنجليزي · E ملاحظات.
+  Changing a code or a name is one cell.
 - **Records:** "Tech Seeds – تحدي الشاشات – السجلات". One row per child per day, written by the site. The three rule columns hold التزم or ما التزمش, and the last column adds up the day's points by itself.
 
 Until the steps below are done, the page uses its built-in test accounts and keeps marks in the browser only.
@@ -26,10 +28,10 @@ Until the steps below are done, the page uses its built-in test accounts and kee
 
 ## Adding a family
 
-Add one parent row per child, then one child row per child (role طفل), and one teacher row (role مدرس). Format columns C and D as plain text so leading zeros stay.
-
-Note: the page's login box still takes a phone number and digits only. Child and teacher logins, and codes with letters, work once the page is updated to match.
+1. On the kids tab, add one row per child with a new family id (F006…) and a child id (K1, K2…).
+2. On the logins tab, add one parent row with that family id, and one student row per child with the family id and child id.
+3. Format the phone and code columns as plain text so leading zeros stay.
 
 ## After changing the script
 
-Deploy → Manage deployments → edit → Version: New version. The URL stays the same.
+Deploy → Manage deployments → pick the deployment → the pencil (edit) → Version: **New version** → Deploy. The web app URL stays the same, so Vercel needs no change. Don't use "New deployment" for an update: that makes a new URL.

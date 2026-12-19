@@ -169,7 +169,6 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
               {t.login.testLine(a.phone, a.code, a.kids.length)}
             </li>
           ))}
-          <li dir="auto">{t.login.testChild}</li>
         </ul>
       </div>
     </form>

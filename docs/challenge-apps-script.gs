@@ -5,12 +5,13 @@
  * ("Tech Seeds – تحدي الشاشات – الحسابات"), then deploy it as a web app.
  * Steps: docs/challenge-sheet-setup.md
  *
- * Accounts sheet, first tab, one row per login (a parent has one row per child):
- *   A رقم العائلة · B الاسم · C الموبايل أو اسم الدخول · D كود الدخول · E رقم الطفل
- *   F اسم الطفل · G اسم الطفل بالإنجليزي · H ملاحظات · I الدور
- * الدور (role): ولي أمر (parent, can tick and change; empty also means parent),
- *               طفل (child, sees only his own points), مدرس (teacher, sees every child).
- * Children and teachers are view only: the script refuses their saves.
+ * Accounts sheet, FIRST tab "الدخول": one row per login.
+ *   A الدور · B الاسم · C الموبايل أو اسم الدخول · D كود الدخول · E رقم العائلة · F رقم الطفل (للطالب) · G ملاحظات
+ *   الدور: ولي أمر (parent: sees and ticks every child of the family; empty also means parent),
+ *          طفل (child: sees only the child in column F), مدرس (teacher: sees every child, no family).
+ *   Children and teachers are view only: the script refuses their saves.
+ * Accounts sheet, SECOND tab "الأطفال": one row per child.
+ *   A رقم العائلة · B رقم الطفل · C اسم الطفل · D اسم الطفل بالإنجليزي · E ملاحظات
  * Records sheet, first tab, one row per child per day:
  *   آخر تعديل · رقم العائلة · رقم الطفل · اسم الطفل · اليوم · قفل 10:30 · ألعاب ساعة · سوشيال ½ ساعة · نقاط اليوم (formula)
  */
@@ -74,45 +75,43 @@ function roleOf(cell) {
   return 'parent';
 }
 
-function accountRows() {
-  return SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getDisplayValues().slice(1);
+function tab(index) {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheets()[index].getDataRange().getDisplayValues().slice(1);
 }
 
-function kidOf(r) {
-  return {
-    id: String(r[4]).trim(),
-    family: String(r[0]).trim(),
-    name: { ar: String(r[5]).trim(), en: String(r[6]).trim() || String(r[5]).trim() },
-  };
+/** Every child on the Kids tab. */
+function allKids() {
+  return tab(1)
+    .filter((r) => String(r[0]).trim() && String(r[1]).trim())
+    .map((r) => ({
+      id: String(r[1]).trim(),
+      family: String(r[0]).trim(),
+      name: { ar: String(r[2]).trim(), en: String(r[3]).trim() || String(r[2]).trim() },
+    }));
 }
 
 /**
- * Parent: every parent row with this phone and code (one per child).
- * Child: the one row with this username and code.
- * Teacher: every child listed under a parent, in all families.
+ * One row per login on the first tab.
+ * Parent: every child of the family. Child: the one child in column F. Teacher: every child.
  */
 function findLogin(login, code) {
   login = norm(login);
   code = norm(code);
   if (!login || !code) return null;
-  const rows = accountRows();
-  const mine = rows.filter((r) => norm(r[2]) === login && norm(r[3]) === code);
-  if (!mine.length) return null;
-  const role = roleOf(mine[0][8]);
+  const row = tab(0).find((r) => norm(r[2]) === login && norm(r[3]) === code);
+  if (!row) return null;
+  const role = roleOf(row[0]);
+  const family = String(row[4]).trim();
+  const kids = allKids();
 
-  if (role === 'teacher') {
-    const seen = {};
-    const kids = rows
-      .filter((r) => roleOf(r[8]) === 'parent' && r[0] && r[4])
-      .map(kidOf)
-      .filter((k) => !seen[k.family + '/' + k.id] && (seen[k.family + '/' + k.id] = true));
-    return { role, familyId: 'all', kids };
+  if (role === 'teacher') return { role, familyId: 'all', kids };
+  if (!family) return null;
+  if (role === 'child') {
+    const kid = kids.find((k) => k.family === family && k.id === String(row[5]).trim());
+    return kid ? { role, familyId: family, kids: [kid] } : null;
   }
-
-  const rowsForRole = mine.filter((r) => roleOf(r[8]) === role && r[0] && r[4]);
-  if (!rowsForRole.length) return null;
-  const kids = role === 'child' ? [kidOf(rowsForRole[0])] : rowsForRole.map(kidOf);
-  return { role, familyId: kids[0].family, kids };
+  const mine = kids.filter((k) => k.family === family);
+  return mine.length ? { role, familyId: family, kids: mine } : null;
 }
 
 /** The child must be one this login may see. A teacher passes the family too. */
