@@ -7,11 +7,12 @@
  *
  * Accounts sheet, FIRST tab "الدخول": one row per login.
  *   A الدور · B الاسم · C الموبايل أو اسم الدخول · D كود الدخول · E رقم العائلة · F رقم الطفل (للطالب) · G ملاحظات
+ *   H الفصول (للمدرس): the teacher's classes, separated by commas, e.g. GD1, GD2. * means every class.
  *   الدور: ولي أمر (parent: sees and ticks every child of the family; empty also means parent),
- *          طفل (child: sees only the child in column F), مدرس (teacher: sees every child, no family).
+ *          طفل (child: sees only the child in column F), مدرس (teacher: sees the children of his classes, no family).
  *   Children and teachers are view only: the script refuses their saves.
  * Accounts sheet, SECOND tab "الأطفال": one row per child.
- *   A رقم العائلة · B رقم الطفل · C اسم الطفل · D اسم الطفل بالإنجليزي · E ملاحظات
+ *   A رقم العائلة · B رقم الطفل · C اسم الطفل · D اسم الطفل بالإنجليزي · E ملاحظات · F الفصل (class)
  * Records sheet, first tab, one row per child per day:
  *   آخر تعديل · رقم العائلة · رقم الطفل · اسم الطفل · اليوم · قفل 10:30 · ألعاب ساعة · سوشيال ½ ساعة · نقاط اليوم (formula)
  */
@@ -87,12 +88,27 @@ function allKids() {
       id: String(r[1]).trim(),
       family: String(r[0]).trim(),
       name: { ar: String(r[2]).trim(), en: String(r[3]).trim() || String(r[2]).trim() },
+      group: norm(r[5]),
     }));
+}
+
+/** A teacher's classes from column H: "GD1, GD2" -> ['GD1', 'GD2']. */
+function classesOf(cell) {
+  return String(cell)
+    .split(/[,،]/)
+    .map(norm)
+    .filter(Boolean);
+}
+
+/** What the page gets for a child: no class field. */
+function publicKid(k) {
+  return { id: k.id, family: k.family, name: k.name };
 }
 
 /**
  * One row per login on the first tab.
- * Parent: every child of the family. Child: the one child in column F. Teacher: every child.
+ * Parent: every child of the family. Child: the one child in column F.
+ * Teacher: the children whose class is in column H.
  */
 function findLogin(login, code) {
   login = norm(login);
@@ -104,14 +120,19 @@ function findLogin(login, code) {
   const family = String(row[4]).trim();
   const kids = allKids();
 
-  if (role === 'teacher') return { role, familyId: 'all', kids };
+  if (role === 'teacher') {
+    const classes = classesOf(row[7]);
+    const all = classes.indexOf('*') !== -1;
+    const mine = kids.filter((k) => all || (k.group && classes.indexOf(k.group) !== -1));
+    return { role, familyId: 'all', kids: mine.map(publicKid) };
+  }
   if (!family) return null;
   if (role === 'child') {
     const kid = kids.find((k) => k.family === family && k.id === String(row[5]).trim());
-    return kid ? { role, familyId: family, kids: [kid] } : null;
+    return kid ? { role, familyId: family, kids: [publicKid(kid)] } : null;
   }
   const mine = kids.filter((k) => k.family === family);
-  return mine.length ? { role, familyId: family, kids: mine } : null;
+  return mine.length ? { role, familyId: family, kids: mine.map(publicKid) } : null;
 }
 
 /** The child must be one this login may see. A teacher passes the family too. */
