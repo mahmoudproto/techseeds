@@ -1067,3 +1067,85 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Teacher and student views: marks are read only ---------- */
+.ch-cell--view,
+.ch-cell--view.ch-cell--today {
+  cursor: default;
+  animation: none;
+  transition: none;
+}
+
+.ch-cell--view:active {
+  transform: none;
+}
+
+.ch-cell--view.ch-cell--today:not(.ch-cell--met):not(.ch-cell--missed) {
+  border-color: var(--line);
+}
+
+/* ---------- A shorter streak band ---------- */
+.ch-streak {
+  padding: 6px 0 5px;
+}
+
+.ch-streak__day {
+  gap: 3px;
+}
+
+.ch-tag {
+  line-height: 15px;
+}
+
+/* ---------- Phones (about 375px wide): everything fits without cutting off ---------- */
+.ch-class__body > * {
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .shell.ch {
+    padding-inline: 12px;
+  }
+
+  .ch-kid {
+    padding: 14px 8px 12px;
+  }
+
+  .ch-grid {
+    grid-template-columns: minmax(40px, 56px) repeat(7, minmax(26px, 1fr)) minmax(44px, 58px);
+  }
+
+  .ch-cell {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+
+  .ch-box__gift {
+    zoom: 0.8;
+  }
+
+  .ch-class__open {
+    padding: 4px 4px 10px;
+  }
+
+  .ch-class__open .ch-kid {
+    padding-inline: 6px;
+  }
+
+  .ch-adjust {
+    padding: 14px 12px;
+  }
+
+  .ch-adjust__fields {
+    grid-template-columns: 1fr;
+  }
+
+  .ch-adjust__buttons {
+    flex-wrap: wrap;
+  }
+
+  .ch-adjust__buttons .btn {
+    flex: 1 1 120px;
+  }
+}
