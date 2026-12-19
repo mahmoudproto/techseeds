@@ -1,6 +1,5 @@
 /**
- * Text, prizes and test accounts for the parents' challenge page.
- * Prizes and accounts here are PLACEHOLDERS for the first version.
+ * Text and prizes for the parents' challenge page. Accounts live in the Google Sheet.
  */
 
 import type { Lang } from '@/lib/site-content';
@@ -24,23 +23,9 @@ export interface ChallengeAccount {
   source?: 'sheet';
   /** parent can tick and change; child and teacher only look. Missing means parent. */
   role?: 'parent' | 'child' | 'teacher';
+  /** A teacher's classes, from the sheet. */
+  classes?: string[];
 }
-
-/**
- * TEST ACCOUNTS ONLY. They let the preview be tried before real parent accounts exist.
- * Real accounts must live on the server, never in this file.
- */
-export const TEST_ACCOUNTS: ChallengeAccount[] = [
-  {
-    id: 'test-family-1',
-    phone: '01000000001',
-    code: '1111',
-    kids: [
-      { id: 'kid-a', name: { ar: 'يوسف (تجريبي)', en: 'Youssef (test)' } },
-      { id: 'kid-b', name: { ar: 'سلمى (تجريبي)', en: 'Salma (test)' } },
-    ],
-  },
-];
 
 /** How many weeks back a parent can open to edit. */
 export const WEEKS_BACK = 4;
@@ -82,8 +67,6 @@ export interface ChallengeText {
     submit: string;
     error: string;
     offline: string;
-    testTitle: string;
-    testLine: (phone: string, code: string, kids: number) => string;
   };
   logout: string;
   week: (from: string, to: string) => string;
@@ -110,6 +93,29 @@ export interface ChallengeText {
     dayLabel: (day: string, points: number, bonus: boolean | null) => string;
   };
   saved: (n: number) => string;
+  /** Points a teacher added or took away, shown on the child's card. */
+  extra: { title: string; line: (points: number, reason: string, at: string) => string };
+  teacher: {
+    classTitle: (classes: string) => string;
+    hint: string;
+    week: string;
+    total: string;
+    streak: string;
+    yesterday: { met: string; missed: string; none: string };
+    open: (name: string) => string;
+    back: string;
+    empty: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    adjustTitle: string;
+    adjustPoints: string;
+    adjustReason: string;
+    add: string;
+    subtract: string;
+    adjustSaved: (points: number) => string;
+    adjustFailed: string;
+  };
   prizes: {
     button: string;
     title: string;
@@ -145,8 +151,6 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       submit: 'دخول',
       error: 'البيانات أو الكود مش صحيح.',
       offline: 'مش قادرين نوصل دلوقتي. جرّب تاني بعد شوية.',
-      testTitle: 'حسابات تجريبية للمعاينة',
-      testLine: (phone, code, kids) => `${phone} · كود ${code} · ${kids === 1 ? 'طفل واحد' : `${kids} أطفال`}`,
     },
     logout: 'خروج',
     week: (from, to) => `من ${from} لـ ${to}`,
@@ -175,6 +179,31 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
         `${day}: ${points} نقاط${bonus === null ? '' : bonus ? '، كسب مكافأة السلسلة' : '، كمّل السلسلة علشان المكافأة'}`,
     },
     saved: (n) => `رصيد النقاط: ${n}`,
+    extra: {
+      title: 'نقاط من المدرس',
+      line: (points, reason, at) => `${points > 0 ? '+' : '−'}${Math.abs(points)}${reason ? ` · ${reason}` : ''} · ${at.slice(0, 10)}`,
+    },
+    teacher: {
+      classTitle: (classes) => (classes ? `فصل ${classes}` : 'الفصل'),
+      hint: 'دوس على اسم الطالب علشان تشوف أسبوعه وتضيف أو تخصم نقاط.',
+      week: 'الأسبوع',
+      total: 'الرصيد',
+      streak: 'السلسلة',
+      yesterday: { met: 'امبارح: التزم بكل القواعد', missed: 'امبارح: فوّت قاعدة', none: 'امبارح: لسه ما اتسجلش' },
+      open: (name) => `افتح أسبوع ${name}`,
+      back: 'رجوع للفصل',
+      empty: 'مفيش طلاب في فصلك لسه.',
+      loading: 'بنحمّل الفصل…',
+      loadError: 'مش قادرين نحمّل الفصل دلوقتي.',
+      retry: 'جرّب تاني',
+      adjustTitle: 'نقاط من المدرس',
+      adjustPoints: 'عدد النقاط',
+      adjustReason: 'السبب (اختياري)',
+      add: 'إضافة',
+      subtract: 'خصم',
+      adjustSaved: (points) => `اتسجلت: ${points > 0 ? '+' : '−'}${Math.abs(points)}`,
+      adjustFailed: 'ما اتسجلتش. جرّب تاني.',
+    },
     prizes: {
       button: 'الجوايز',
       title: 'جوايز الأكاديمية',
@@ -213,8 +242,6 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       submit: 'Sign in',
       error: 'That login or code is not right.',
       offline: 'We can’t connect right now. Please try again in a moment.',
-      testTitle: 'Test accounts for the preview',
-      testLine: (phone, code, kids) => `${phone} · code ${code} · ${kids === 1 ? '1 child' : `${kids} children`}`,
     },
     logout: 'Sign out',
     week: (from, to) => `${from} to ${to}`,
@@ -243,6 +270,31 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
         `${day}: ${points} points${bonus === null ? '' : bonus ? ', streak bonus earned' : ', finish the streak for the bonus'}`,
     },
     saved: (n) => `Points saved: ${n}`,
+    extra: {
+      title: 'Points from the teacher',
+      line: (points, reason, at) => `${points > 0 ? '+' : '−'}${Math.abs(points)}${reason ? ` · ${reason}` : ''} · ${at.slice(0, 10)}`,
+    },
+    teacher: {
+      classTitle: (classes) => (classes ? `Class ${classes}` : 'Class'),
+      hint: "Tap a student's name to see their week and add or take away points.",
+      week: 'Week',
+      total: 'Total',
+      streak: 'Streak',
+      yesterday: { met: 'Yesterday: all rules kept', missed: 'Yesterday: missed a rule', none: 'Yesterday: not logged yet' },
+      open: (name) => `Open ${name}'s week`,
+      back: 'Back to the class',
+      empty: 'No students in your class yet.',
+      loading: 'Loading the class…',
+      loadError: 'We can’t load the class right now.',
+      retry: 'Try again',
+      adjustTitle: 'Points from the teacher',
+      adjustPoints: 'Points',
+      adjustReason: 'Reason (optional)',
+      add: 'Add',
+      subtract: 'Take away',
+      adjustSaved: (points) => `Saved: ${points > 0 ? '+' : '−'}${Math.abs(points)}`,
+      adjustFailed: 'Not saved. Please try again.',
+    },
     prizes: {
       button: 'Prizes',
       title: 'Academy prizes',

@@ -4,7 +4,8 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const MAX_BODY_BYTES = 4_000;
-const TIMEOUT_MS = 8000;
+// A whole class's days can be a big answer; the request itself stays small.
+const TIMEOUT_MS = 15000;
 const MARKS = new Set(['met', 'missed']);
 const RULES = ['bedtime', 'games', 'social'] as const;
 
@@ -39,20 +40,29 @@ export async function POST(request: Request) {
   }
 
   const action = body.action;
-  if (action !== 'login' && action !== 'load' && action !== 'save') return bad('action');
+  if (!['login', 'load', 'save', 'class', 'adjust'].includes(String(action))) return bad('action');
   // A parent's phone, or a child's or teacher's username; codes can mix digits and letters.
   const login = cleanLogin(body.login ?? body.phone);
   const code = cleanLogin(body.code);
   if (!login || !code) return bad('login', 401);
 
   const payload: Record<string, unknown> = { action, login, code, secret: process.env.CHALLENGE_WEBHOOK_SECRET ?? '' };
-  if (action !== 'login') {
+  if (action !== 'login' && action !== 'class') {
     const kid = String(body.kid ?? '');
     const family = String(body.family ?? '');
     if (!/^[\w-]{1,20}$/.test(kid)) return bad('kid');
     if (!/^[\w-]{0,20}$/.test(family)) return bad('kid');
     payload.kid = kid;
     if (family) payload.family = family;
+  }
+  if (action === 'adjust') {
+    const points = Number(body.points);
+    if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 100) return bad('points');
+    payload.points = points;
+    payload.reason = String(body.reason ?? '')
+      .replace(/[\u0000-\u001f\u007f]/g, ' ')
+      .trim()
+      .slice(0, 100);
   }
   if (action === 'save') {
     const date = String(body.date ?? '');

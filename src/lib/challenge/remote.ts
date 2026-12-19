@@ -38,12 +38,33 @@ export interface Credentials {
 
 export type Role = 'parent' | 'child' | 'teacher';
 
+/** Points a teacher added (positive) or took away (negative). */
+export interface TeacherPoints {
+  at: string;
+  points: number;
+  reason: string;
+  by: string;
+}
+
 export function remoteLogin(c: Credentials) {
-  return call<{ role: Role; family: { id: string; kids: ChallengeKid[] } }>({ action: 'login', ...c });
+  return call<{ role: Role; classes?: string[]; family: { id: string; kids: ChallengeKid[] } }>({ action: 'login', ...c });
 }
 
 export function remoteLoad(c: Credentials, kid: ChallengeKid) {
-  return call<{ log: ChildLog }>({ action: 'load', ...c, kid: kid.id, family: kid.family ?? '' });
+  return call<{ log: ChildLog; extra?: TeacherPoints[] }>({ action: 'load', ...c, kid: kid.id, family: kid.family ?? '' });
+}
+
+/** A teacher's whole class: days and teacher points, keyed by "family/kid". */
+export function remoteClass(c: Credentials) {
+  return call<{ logs: Record<string, ChildLog>; extras: Record<string, TeacherPoints[]> }>({ action: 'class', ...c });
+}
+
+export function remoteAdjust(c: Credentials, kid: ChallengeKid, points: number, reason: string) {
+  return call<{ ok: true }>({ action: 'adjust', ...c, kid: kid.id, family: kid.family ?? '', points, reason });
+}
+
+export function kidKey(kid: ChallengeKid): string {
+  return `${kid.family ?? ''}/${kid.id}`;
 }
 
 export function remoteSave(c: Credentials, kid: ChallengeKid, date: string, day: DayLog) {

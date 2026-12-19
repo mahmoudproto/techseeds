@@ -825,3 +825,192 @@
   font-weight: 600;
   color: var(--navy);
 }
+
+/* ---------- Teacher: class list ---------- */
+.ch-class__title {
+  margin: 4px 0 8px;
+  color: var(--navy);
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.ch-class__note {
+  padding: 18px;
+  text-align: center;
+  color: var(--body);
+}
+
+.ch-class__back {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 12px;
+}
+
+.ch-class {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 6px 0;
+}
+
+.ch-class__head,
+.ch-class__row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 52px 48px 52px;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+}
+
+.ch-class__head {
+  padding-block: 2px 6px;
+  color: var(--body);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ch-class li + li .ch-class__row {
+  border-top: 1px solid var(--border);
+}
+
+.ch-class__row {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--navy);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out);
+}
+
+.ch-class__row:hover,
+.ch-class__row:focus-visible {
+  background: var(--blue-panel);
+}
+
+.ch-class__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.ch-class__dot--met {
+  background: var(--green);
+}
+
+.ch-class__dot--missed {
+  background: var(--danger);
+}
+
+.ch-class__name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ch-class__streak {
+  justify-self: center;
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: #eef2f6;
+  font-family: var(--font-en);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ch-class__streak--on {
+  background: var(--yellow-tint);
+  color: #7a5600;
+}
+
+.ch-class__num {
+  font-family: var(--font-en);
+  font-weight: 600;
+  text-align: center;
+}
+
+.ch-class__num--total {
+  padding: 2px 0;
+  border-radius: var(--r-pill);
+  background: var(--green-tint);
+  color: var(--green-dark);
+  font-weight: 700;
+}
+
+/* ---------- Teacher: add or take away points ---------- */
+.ch-adjust {
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+.ch-adjust__title {
+  margin: 0 0 10px;
+  color: var(--navy);
+  font-size: 1rem;
+}
+
+.ch-adjust__fields {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.ch-adjust__buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ch-adjust__minus {
+  background: #ffffff;
+  color: var(--danger);
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.ch-adjust__note {
+  margin: 10px 0 0;
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+.ch-adjust__note--bad {
+  color: var(--danger);
+}
+
+/* Teacher points on a child's card, so parents and kids see them too. */
+.ch-extra {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--blue-panel);
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.ch-extra ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ch-extra--plus {
+  color: var(--green-dark);
+}
+
+.ch-extra--minus {
+  color: var(--danger);
+}
+
+@media (max-width: 420px) {
+  .ch-class__head,
+  .ch-class__row {
+    grid-template-columns: 12px minmax(0, 1fr) 46px 40px 46px;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+}

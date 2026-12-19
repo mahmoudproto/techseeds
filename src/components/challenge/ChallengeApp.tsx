@@ -2,14 +2,14 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/site-content';
-import { CHALLENGE, TEST_ACCOUNTS, WEEKS_BACK, type ChallengeAccount, type ChallengeKid, type ChallengeText } from '@/lib/challenge/content';
+import { CHALLENGE, WEEKS_BACK, type ChallengeAccount, type ChallengeKid, type ChallengeText } from '@/lib/challenge/content';
 import {
   POINTS,
   RULE_IDS,
   addDays,
   dayOfMonth,
   dayState,
-  digitsOnly,
+  isPerfectDay,
   isWeekRevealed,
   savedPoints,
   currentStreak,
@@ -23,8 +23,16 @@ import {
   type RuleId,
   type StreakDay,
 } from '@/lib/challenge/points';
-import { loadLog, loadSession, saveLog, saveSession, seedTestWeek } from '@/lib/challenge/store';
-import { remoteLoad, remoteLogin, remoteSave } from '@/lib/challenge/remote';
+import { loadLog, loadSession, saveLog, saveSession } from '@/lib/challenge/store';
+import {
+  kidKey,
+  remoteAdjust,
+  remoteClass,
+  remoteLoad,
+  remoteLogin,
+  remoteSave,
+  type TeacherPoints,
+} from '@/lib/challenge/remote';
 
 const POINT_VALUES = { streak: POINTS.streakBonus, perfect: POINTS.perfectWeekBonus };
 
@@ -42,21 +50,32 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
     const saved = loadSession();
     if (saved && typeof saved === 'object' && saved.source === 'sheet') {
       setAccount(saved);
-    } else {
-      const found = TEST_ACCOUNTS.find((a) => a.id === saved) ?? null;
-      if (found && found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, now);
-      setAccount(found);
+      // The sheet may have changed since this login (children added, renamed or removed),
+      // so ask it again for the current list every time the page opens.
+      remoteLogin({ login: saved.phone, code: saved.code }).then((result) => {
+        if (result.status === 'login') {
+          saveSession(null);
+          setAccount(null);
+        } else if (result.status === 'ok') {
+          const fresh: ChallengeAccount = {
+            ...saved,
+            id: result.data.family.id,
+            kids: result.data.family.kids,
+            role: result.data.role,
+            classes: result.data.classes ?? [],
+          };
+          saveSession(fresh);
+          setAccount(fresh);
+        }
+      });
+    } else if (saved) {
+      saveSession(null); // an old built-in test login
     }
     setReady(true);
   }, []);
 
   function signIn(found: ChallengeAccount) {
-    if (found.source === 'sheet') {
-      saveSession(found);
-    } else {
-      if (found.id === TEST_ACCOUNTS[0].id) seedTestWeek(found.id, found.kids[0].id, today);
-      saveSession(found.id);
-    }
+    saveSession(found);
     setAccount(found);
   }
 
@@ -69,9 +88,11 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
     <div className="shell shell--narrow ch">
       <h1 className="ch__title">{t.title}</h1>
       <p className="ch__intro">{t.intro}</p>
-      <p className="ch__preview" role="note">{account?.source === 'sheet' ? t.previewSheet : t.preview}</p>
+      <p className="ch__preview" role="note">{t.previewSheet}</p>
       {!ready ? (
         <div className="ch__loading" aria-busy="true" />
+      ) : account?.role === 'teacher' ? (
+        <TeacherDashboard t={t} lang={lang} account={account} today={today} onSignOut={signOut} />
       ) : account ? (
         <Dashboard t={t} lang={lang} account={account} today={today} onSignOut={signOut} />
       ) : (
@@ -102,14 +123,7 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
     setBusy(false);
     if (result.status === 'ok') {
       const { id, kids } = result.data.family;
-      onSignIn({ id, phone: p, code: c, kids, source: 'sheet', role: result.data.role });
-      return;
-    }
-    if (result.status === 'off') {
-      // The sheets are not connected yet: use the test accounts.
-      const found = TEST_ACCOUNTS.find((a) => a.phone === digitsOnly(p) && a.code === digitsOnly(c));
-      if (found) onSignIn(found);
-      else setError('login');
+      onSignIn({ id, phone: p, code: c, kids, source: 'sheet', role: result.data.role, classes: result.data.classes ?? [] });
       return;
     }
     setError(result.status === 'login' ? 'login' : 'offline');
@@ -161,16 +175,6 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
       <button className="btn btn--block" type="submit" disabled={busy} aria-busy={busy}>
         {t.login.submit}
       </button>
-      <div className="ch-login__test">
-        <strong>{t.login.testTitle}</strong>
-        <ul>
-          {TEST_ACCOUNTS.map((a) => (
-            <li key={a.id} dir="auto">
-              {t.login.testLine(a.phone, a.code, a.kids.length)}
-            </li>
-          ))}
-        </ul>
-      </div>
     </form>
   );
 }
@@ -227,30 +231,7 @@ function Dashboard({
         </button>
       </div>
 
-      <div className="ch-week">
-        <button
-          className="ch-week__arrow"
-          type="button"
-          aria-label={t.prevWeek}
-          disabled={offset <= -WEEKS_BACK}
-          onClick={() => setOffset((o) => o - 1)}
-        >
-          <span aria-hidden="true">{lang === 'ar' ? '→' : '←'}</span>
-        </button>
-        <div className="ch-week__label" aria-live="polite">
-          {offset === 0 && <strong>{t.thisWeek}</strong>}
-          <span>{t.week(formatDate(days[0], lang), formatDate(days[6], lang))}</span>
-        </div>
-        <button
-          className="ch-week__arrow"
-          type="button"
-          aria-label={t.nextWeek}
-          disabled={offset >= 0}
-          onClick={() => setOffset((o) => o + 1)}
-        >
-          <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
-        </button>
-      </div>
+      <WeekNav t={t} lang={lang} days={days} offset={offset} setOffset={setOffset} />
 
       <ul className="ch-legend" aria-label={canEdit(account) ? t.legend.tap : t.viewOnly}>
         <li><span className="ch-dot ch-dot--met" aria-hidden="true">✓</span>{t.legend.met}</li>
@@ -275,6 +256,265 @@ function Dashboard({
       <PrizesDialog t={t} dialogRef={prizesRef} />
     </>
   );
+}
+
+function WeekNav({
+  t,
+  lang,
+  days,
+  offset,
+  setOffset,
+}: {
+  t: ChallengeText;
+  lang: Lang;
+  days: string[];
+  offset: number;
+  setOffset: (update: (o: number) => number) => void;
+}) {
+  return (
+    <div className="ch-week">
+      <button
+        className="ch-week__arrow"
+        type="button"
+        aria-label={t.prevWeek}
+        disabled={offset <= -WEEKS_BACK}
+        onClick={() => setOffset((o) => o - 1)}
+      >
+        <span aria-hidden="true">{lang === 'ar' ? '→' : '←'}</span>
+      </button>
+      <div className="ch-week__label" aria-live="polite">
+        {offset === 0 && <strong>{t.thisWeek}</strong>}
+        <span>{t.week(formatDate(days[0], lang), formatDate(days[6], lang))}</span>
+      </div>
+      <button
+        className="ch-week__arrow"
+        type="button"
+        aria-label={t.nextWeek}
+        disabled={offset >= 0}
+        onClick={() => setOffset((o) => o + 1)}
+      >
+        <span aria-hidden="true">{lang === 'ar' ? '←' : '→'}</span>
+      </button>
+    </div>
+  );
+}
+
+function sumPoints(extra: TeacherPoints[]): number {
+  return extra.reduce((n, e) => n + e.points, 0);
+}
+
+type DotState = 'met' | 'missed' | 'none';
+
+/** Yesterday at a glance: all rules kept, one missed, or nothing logged. */
+function yesterdayState(log: ChildLog, today: string): DotState {
+  const day = log[addDays(today, -1)];
+  if (isPerfectDay(day)) return 'met';
+  if (day && RULE_IDS.some((r) => day[r] === 'missed')) return 'missed';
+  return 'none';
+}
+
+/**
+ * The teacher's class: one short row per student (yesterday's dot, name, streak,
+ * this week's points and the running total). A tap opens that student's week,
+ * view only, with a box to add or take away points.
+ */
+function TeacherDashboard({
+  t,
+  lang,
+  account,
+  today,
+  onSignOut,
+}: {
+  t: ChallengeText;
+  lang: Lang;
+  account: ChallengeAccount;
+  today: string;
+  onSignOut: () => void;
+}) {
+  const tt = t.teacher;
+  const [offset, setOffset] = useState(0);
+  const [data, setData] = useState<{ logs: Record<string, ChildLog>; extras: Record<string, TeacherPoints[]> } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [version, setVersion] = useState(0);
+  const prizesRef = useRef<HTMLDialogElement>(null);
+  const days = weekDays(addDays(weekStart(today), offset * 7));
+
+  useEffect(() => {
+    let live = true;
+    setFailed(false);
+    remoteClass({ login: account.phone, code: account.code }).then((result) => {
+      if (!live) return;
+      if (result.status === 'ok') setData({ logs: result.data.logs, extras: result.data.extras });
+      else setFailed(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [account.phone, account.code, version]);
+
+  const open = account.kids.find((k) => kidKey(k) === openKey) ?? null;
+  const classes = (account.classes ?? []).filter((c) => c !== '*').join('، ');
+
+  return (
+    <>
+      <div className="ch-bar">
+        <button className="btn btn--small ch-bar__prizes" type="button" onClick={() => prizesRef.current?.showModal()}>
+          <span aria-hidden="true">🎁</span>
+          <span>{t.prizes.button}</span>
+        </button>
+        <button className="ch-link" type="button" onClick={onSignOut}>
+          {t.logout}
+        </button>
+      </div>
+
+      <h2 className="ch-class__title">{tt.classTitle(classes)}</h2>
+      <WeekNav t={t} lang={lang} days={days} offset={offset} setOffset={setOffset} />
+
+      {open ? (
+        <>
+          <button className="ch-link ch-class__back" type="button" onClick={() => setOpenKey(null)}>
+            <span aria-hidden="true">{lang === 'ar' ? '→' : '←'}</span> {tt.back}
+          </button>
+          <KidCard
+            key={`${openKey}:${version}`}
+            t={t}
+            lang={lang}
+            account={account}
+            kid={open}
+            days={days}
+            today={today}
+          />
+          <AdjustForm
+            t={t}
+            onSave={async (points, reason) => {
+              const result = await remoteAdjust({ login: account.phone, code: account.code }, open, points, reason);
+              if (result.status === 'ok') setVersion((v) => v + 1);
+              return result.status === 'ok';
+            }}
+          />
+        </>
+      ) : failed ? (
+        <div className="card ch-class__note" role="alert">
+          <p>{tt.loadError}</p>
+          <button className="btn btn--small" type="button" onClick={() => setVersion((v) => v + 1)}>
+            {tt.retry}
+          </button>
+        </div>
+      ) : !data ? (
+        <p className="ch-class__note" aria-busy="true">{tt.loading}</p>
+      ) : account.kids.length === 0 ? (
+        <p className="ch-class__note">{tt.empty}</p>
+      ) : (
+        <>
+          <p className="ch-hint">{tt.hint}</p>
+          <ul className="card ch-class">
+            <li className="ch-class__head" aria-hidden="true">
+              <span />
+              <span />
+              <span>{tt.streak}</span>
+              <span>{tt.week}</span>
+              <span>{tt.total}</span>
+            </li>
+            {account.kids.map((kid) => {
+              const key = kidKey(kid);
+              const log = data.logs[key] ?? {};
+              const extra = data.extras[key] ?? [];
+              const score = weekScore(days, log);
+              const week = isWeekRevealed(days, log, today) ? score.total : score.rulePoints + score.streakBonus;
+              const total = savedPoints(log, today) + sumPoints(extra);
+              const dot = yesterdayState(log, today);
+              const streak = currentStreak(log, today);
+              const name = kid.name[lang];
+              return (
+                <li key={key}>
+                  <button className="ch-class__row" type="button" onClick={() => setOpenKey(key)} aria-label={tt.open(name)}>
+                    <span className={`ch-class__dot ch-class__dot--${dot}`} title={tt.yesterday[dot]}>
+                      <span className="sr-only">{tt.yesterday[dot]}</span>
+                    </span>
+                    <span className="ch-class__name">{name}</span>
+                    <span className={`ch-class__streak${streak > 0 ? ' ch-class__streak--on' : ''}`}>
+                      {streak > 0 ? `🔥 ${streak}` : '0'}
+                    </span>
+                    <span className="ch-class__num">{week}</span>
+                    <span className="ch-class__num ch-class__num--total">{total}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      <PrizesDialog t={t} dialogRef={prizesRef} />
+    </>
+  );
+}
+
+/** The teacher's box to add or take away points from the open student. */
+function AdjustForm({ t, onSave }: { t: ChallengeText; onSave: (points: number, reason: string) => Promise<boolean> }) {
+  const tt = t.teacher;
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const value = Number(digitsFrom(amount));
+  const valid = Number.isInteger(value) && value > 0 && value <= 100;
+
+  async function save(sign: 1 | -1) {
+    if (!valid || busy) return;
+    setBusy(true);
+    setNote(null);
+    const ok = await onSave(sign * value, reason.trim());
+    setBusy(false);
+    setNote({ ok, text: ok ? tt.adjustSaved(sign * value) : tt.adjustFailed });
+    if (ok) {
+      setAmount('');
+      setReason('');
+    }
+  }
+
+  return (
+    <form className="card ch-adjust" onSubmit={(e) => e.preventDefault()}>
+      <h3 className="ch-adjust__title">{tt.adjustTitle}</h3>
+      <div className="ch-adjust__fields">
+        <label className="ch-field ch-adjust__amount">
+          <span>{tt.adjustPoints}</span>
+          <input
+            className="input"
+            type="text"
+            inputMode="numeric"
+            dir="ltr"
+            maxLength={3}
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        <label className="ch-field ch-adjust__reason">
+          <span>{tt.adjustReason}</span>
+          <input className="input" type="text" maxLength={100} value={reason} onChange={(e) => setReason(e.target.value)} />
+        </label>
+      </div>
+      <div className="ch-adjust__buttons">
+        <button className="btn btn--small" type="button" disabled={!valid || busy} onClick={() => save(1)}>
+          + {tt.add}
+        </button>
+        <button className="btn btn--small ch-adjust__minus" type="button" disabled={!valid || busy} onClick={() => save(-1)}>
+          − {tt.subtract}
+        </button>
+      </div>
+      {note && (
+        <p className={`ch-adjust__note${note.ok ? '' : ' ch-adjust__note--bad'}`} role="status">
+          {note.text}
+        </p>
+      )}
+    </form>
+  );
+}
+
+/** Arabic digits made plain and everything else dropped. */
+function digitsFrom(value: string): string {
+  return plain(value).replace(/\D/g, '');
 }
 
 function nextMark(mark?: Mark): Mark | undefined {
@@ -302,6 +542,7 @@ function KidCard({
   const storeId = kid.family ?? account.id;
   const [log, setLog] = useState<ChildLog>(() => loadLog(storeId, kid.id));
   const [syncFailed, setSyncFailed] = useState(false);
+  const [extra, setExtra] = useState<TeacherPoints[]>([]);
   const fromSheet = account.source === 'sheet';
   const editable = canEdit(account);
   const credentials = { login: account.phone, code: account.code };
@@ -313,6 +554,7 @@ function KidCard({
     remoteLoad({ login: account.phone, code: account.code }, kid).then((result) => {
       if (!live || result.status !== 'ok') return;
       setLog(result.data.log);
+      setExtra(result.data.extra ?? []);
       saveLog(storeId, kid.id, result.data.log);
     });
     return () => {
@@ -338,7 +580,7 @@ function KidCard({
 
   const revealed = isWeekRevealed(days, log, today);
   const score = weekScore(days, log);
-  const saved = savedPoints(log, today);
+  const saved = savedPoints(log, today) + sumPoints(extra);
   const streak = currentStreak(log, today);
   const name = kid.name[lang];
 
@@ -429,6 +671,18 @@ function KidCard({
           {revealed ? t.box.total : t.box.soFar} <strong>{revealed ? score.total : score.rulePoints + score.streakBonus}</strong>
         </span>
       </p>
+      {extra.length > 0 && (
+        <div className="ch-extra">
+          <strong>{t.extra.title}</strong>
+          <ul>
+            {extra.map((e, i) => (
+              <li key={`${e.at}-${i}`} className={e.points > 0 ? 'ch-extra--plus' : 'ch-extra--minus'} dir="auto">
+                {t.extra.line(e.points, e.reason, e.at)}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {syncFailed && (
         <p className="ch-kid__sync" role="alert">
           {t.syncError}

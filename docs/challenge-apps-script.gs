@@ -15,6 +15,8 @@
  *   A رقم العائلة · B رقم الطفل · C اسم الطفل · D اسم الطفل بالإنجليزي · E ملاحظات · F الفصل (class)
  * Records sheet, first tab, one row per child per day:
  *   آخر تعديل · رقم العائلة · رقم الطفل · اسم الطفل · اليوم · قفل 10:30 · ألعاب ساعة · سوشيال ½ ساعة · نقاط اليوم (formula)
+ * Records sheet, tab "نقاط المدرس": points a teacher added or took away, one row each:
+ *   الوقت · رقم العائلة · رقم الطفل · اسم الطفل · النقاط (+/−) · السبب · المدرس
  */
 
 // The ID of the RECORDS sheet ("Tech Seeds – تحدي الشاشات – السجلات"): the part of its link between /d/ and /edit.
@@ -26,6 +28,7 @@ const SECRET = '';
 const MET = 'التزم';
 const MISSED = 'ما التزمش';
 const RULES = ['bedtime', 'games', 'social'];
+const TEACHER_TAB = 'نقاط المدرس';
 
 function doPost(e) {
   try {
@@ -40,14 +43,40 @@ function doPost(e) {
         ok: true,
         role: user.role,
         canEdit: user.role === 'parent',
+        classes: user.classes || [],
         family: { id: user.familyId, kids: user.kids },
       });
+    }
+
+    // A teacher's whole class in one call: every child's days and teacher points.
+    if (data.action === 'class') {
+      if (user.role !== 'teacher') return reply({ ok: false, error: 'teacher-only' });
+      const logs = {};
+      const extras = {};
+      const allLogs = loadAllLogs();
+      const allExtras = loadAllExtras();
+      user.kids.forEach((k) => {
+        const key = k.family + '/' + k.id;
+        logs[key] = allLogs[key] || {};
+        extras[key] = allExtras[key] || [];
+      });
+      return reply({ ok: true, logs, extras });
     }
 
     const kid = findKid(user, String(data.kid || ''), String(data.family || ''));
     if (!kid) return reply({ ok: false, error: 'kid' });
 
-    if (data.action === 'load') return reply({ ok: true, log: loadLog(kid.family, kid.id) });
+    if (data.action === 'load') {
+      const key = kid.family + '/' + kid.id;
+      return reply({ ok: true, log: loadLog(kid.family, kid.id), extra: loadAllExtras()[key] || [] });
+    }
+    if (data.action === 'adjust') {
+      if (user.role !== 'teacher') return reply({ ok: false, error: 'teacher-only' });
+      const points = Number(data.points);
+      if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 100) return reply({ ok: false, error: 'points' });
+      addExtra(kid, points, String(data.reason || '').slice(0, 100), user.name);
+      return reply({ ok: true });
+    }
     if (data.action === 'save') {
       if (user.role !== 'parent') return reply({ ok: false, error: 'view-only' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))) return reply({ ok: false, error: 'date' });
@@ -124,7 +153,7 @@ function findLogin(login, code) {
     const classes = classesOf(row[7]);
     const all = classes.indexOf('*') !== -1;
     const mine = kids.filter((k) => all || (k.group && classes.indexOf(k.group) !== -1));
-    return { role, familyId: 'all', kids: mine.map(publicKid) };
+    return { role, familyId: 'all', kids: mine.map(publicKid), classes, name: String(row[1]).trim() };
   }
   if (!family) return null;
   if (role === 'child') {
@@ -170,6 +199,51 @@ function loadLog(familyId, kidId) {
     if (Object.keys(day).length) log[r[4]] = day;
   });
   return log;
+}
+
+/** Every child's days in one read: { 'F003/K1': { '2026-12-19': {...} } }. */
+function loadAllLogs() {
+  const rows = records().getDataRange().getDisplayValues().slice(1);
+  const logs = {};
+  rows.forEach((r) => {
+    if (!r[1] || !r[2] || !r[4]) return;
+    const day = {};
+    RULES.forEach((rule, i) => {
+      const mark = toMark(r[5 + i]);
+      if (mark) day[rule] = mark;
+    });
+    if (!Object.keys(day).length) return;
+    const key = r[1] + '/' + r[2];
+    (logs[key] = logs[key] || {})[r[4]] = day;
+  });
+  return logs;
+}
+
+function teacherTab() {
+  return SpreadsheetApp.openById(RECORDS_ID).getSheetByName(TEACHER_TAB);
+}
+
+/** Teacher points by child: { 'F003/K1': [{ at, points, reason, by }] }. */
+function loadAllExtras() {
+  const sheet = teacherTab();
+  if (!sheet) return {};
+  const out = {};
+  sheet.getDataRange().getDisplayValues().slice(1).forEach((r) => {
+    const points = Number(r[4]);
+    if (!r[1] || !r[2] || !points) return;
+    const key = r[1] + '/' + r[2];
+    (out[key] = out[key] || []).push({ at: r[0], points, reason: r[5], by: r[6] });
+  });
+  return out;
+}
+
+function addExtra(kid, points, reason, teacher) {
+  const sheet = teacherTab();
+  if (!sheet) throw new Error('missing tab ' + TEACHER_TAB);
+  const now = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm');
+  // A reason starting with = + - @ would run as a formula, so keep it as text.
+  const safeReason = /^[=+\-@]/.test(reason) ? "'" + reason : reason;
+  sheet.appendRow([now, kid.family, kid.id, kid.name.ar, points, safeReason, teacher]);
 }
 
 /** Updates the child's row for that day, or adds one. */
