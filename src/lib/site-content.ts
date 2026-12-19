@@ -26,6 +26,8 @@ export interface SiteContent {
   other: { label: string; href: string };
   nav: { href: string; label: string }[];
   header: { test: string; whatsapp: string; menu: string };
+  /** The card under the hero that points to the screen-time challenge page. */
+  challengePromo: { title: string; text: string; cta: string; href: string };
   hero: { title: string; highlight: string; lead: string; cta: string; whatsapp: string; note: string };
   stats: (Tinted & { value: string; label: string })[];
   why: Head & { text: string; items: (Tinted & { title: string; text: string })[]; founder: { title: string; quote: string; name?: string } };
@@ -68,8 +70,15 @@ const ar: SiteContent = {
     { href: '/#reviews', label: 'آراء الأهل' },
     { href: '/#faq', label: 'الأسئلة الشائعة' },
     { href: '/#workshop', label: 'ورشة الأهل' },
+    { href: '/challenge', label: 'تحدي الشاشات' },
   ],
   header: { test: 'اختبار مجاني', whatsapp: 'تواصل معنا', menu: 'القائمة' },
+  challengePromo: {
+    title: 'جديد: تحدي الشاشات الأسبوعي',
+    text: 'سجّل كل يوم التزام طفلك بقواعد الشاشات، وتابعوا مع بعض النقاط والسلسلة طول الأسبوع.',
+    cta: 'ادخل التحدي',
+    href: '/challenge',
+  },
   hero: {
     title: 'بنعلّم طفلك\nيفكر وينتج ويبدع',
     highlight: 'مش بس البرمجة والـ AI',
@@ -279,8 +288,15 @@ const en: SiteContent = {
     { href: '/en#reviews', label: 'Reviews' },
     { href: '/en#faq', label: 'FAQ' },
     { href: '/en#workshop', label: 'Parents workshop' },
+    { href: '/en/challenge', label: 'Screen challenge' },
   ],
   header: { test: 'Free test', whatsapp: 'Contact us', menu: 'Menu' },
+  challengePromo: {
+    title: 'New: the weekly screen-time challenge',
+    text: "Log your child's screen rules every day, and follow the points and the streak together all week.",
+    cta: 'Open the challenge',
+    href: '/en/challenge',
+  },
   hero: {
     title: 'We teach your child\nto think and create,',
     highlight: 'not just code and AI',

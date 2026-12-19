@@ -11,6 +11,7 @@ import AgeTabs from './AgeTabs';
 import { Sparkle, Squiggle } from './Doodles';
 import Faq from './Faq';
 import Icon from './LandingIcon';
+import ChallengeIcon from './challenge/ChallengeIcon';
 import PhotoDeck from './PhotoDeck';
 import Reveal from './Reveal';
 import WorkshopForm from './WorkshopForm';
@@ -112,6 +113,22 @@ export default function Landing({ lang }: { lang: Lang }) {
           </ul>
         </div>
       </section>
+
+      {/* 2b. New: the screen-time challenge, while it is new */}
+      <div className="wrap">
+        <Link className="promo" href={t.challengePromo.href}>
+          <span className="promo__icon" aria-hidden="true">
+            <ChallengeIcon name="flame" size={26} />
+          </span>
+          <span className="promo__body">
+            <strong className="promo__title">{t.challengePromo.title}</strong>
+            <span className="promo__text">{t.challengePromo.text}</span>
+          </span>
+          <span className="btn btn--small promo__cta">
+            {t.challengePromo.cta} {arrow}
+          </span>
+        </Link>
+      </div>
 
       {/* 3. Why us: message and photo side by side, then two points and the money-back guarantee as a wide green card */}
       <section className="section" id="why">

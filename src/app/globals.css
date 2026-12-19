@@ -1717,3 +1717,75 @@ html[dir='rtl'] .footer__brand {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Homepage card that points to the screen-time challenge */
+.promo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 28px 0 8px;
+  padding: 20px 24px;
+  background: var(--green-tint);
+  border: 1px solid #cfe9d8;
+  border-radius: var(--r-lg);
+  color: var(--navy);
+  text-decoration: none;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.promo:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.promo:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.promo__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green-dark);
+}
+.promo__body {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.promo__title {
+  font-size: 18px;
+  line-height: 1.4;
+}
+.promo__text {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.promo__cta {
+  flex: none;
+}
+@media (max-width: 640px) {
+  .promo {
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+  .promo__body {
+    flex-basis: calc(100% - 70px);
+  }
+  .promo__cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo,
+  .promo:hover {
+    transition: none;
+    transform: none;
+  }
+}
