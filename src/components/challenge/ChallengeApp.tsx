@@ -537,7 +537,6 @@ function AdjustForm({
             inputMode="numeric"
             dir="ltr"
             maxLength={3}
-            placeholder="1–100"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />

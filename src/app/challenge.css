@@ -1309,3 +1309,7 @@
     animation: none;
   }
 }
+
+.ch-adjust__undo {
+  margin-top: 6px;
+}
