@@ -338,6 +338,8 @@ function TeacherDashboard({
   const [failed, setFailed] = useState(false);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  // The teacher's most recent points entry: the only one Undo can take back.
+  const [last, setLast] = useState<{ key: string; id: string } | null>(null);
   const prizesRef = useRef<HTMLDialogElement>(null);
   const days = weekDays(addDays(weekStart(today), offset * 7));
 
@@ -439,14 +441,18 @@ function TeacherDashboard({
                     <div className="ch-class__body">
                       <AdjustForm
                         t={t}
+                        canUndo={last?.key === key}
                         onSave={async (points, reason) => {
                           const result = await remoteAdjust({ login: account.phone, code: account.code }, kid, points, reason);
-                          if (result.status !== 'ok') return null;
+                          if (result.status !== 'ok') return false;
+                          setLast(result.data.id ? { key, id: result.data.id } : null);
                           setVersion((v) => v + 1);
-                          return result.data.id ?? '';
+                          return true;
                         }}
-                        onUndo={async (id) => {
-                          const result = await remoteUndo({ login: account.phone, code: account.code }, kid, id);
+                        onUndo={async () => {
+                          if (!last || last.key !== key) return false;
+                          const result = await remoteUndo({ login: account.phone, code: account.code }, kid, last.id);
+                          setLast(null);
                           if (result.status === 'ok') setVersion((v) => v + 1);
                           return result.status === 'ok';
                         }}
@@ -475,53 +481,48 @@ function TeacherDashboard({
   );
 }
 
-/** The teacher's box to add or take away points from the open student, with a short Undo. */
+/** The teacher's box to add or take away points from the open student, with Undo for the last entry. */
 function AdjustForm({
   t,
+  canUndo,
   onSave,
   onUndo,
 }: {
   t: ChallengeText;
-  /** Resolves to the saved entry's id ('' if none came back), or null if it wasn't saved. */
-  onSave: (points: number, reason: string) => Promise<string | null>;
-  onUndo: (id: string) => Promise<boolean>;
+  /** True while this student holds the teacher's most recent entry. */
+  canUndo: boolean;
+  onSave: (points: number, reason: string) => Promise<boolean>;
+  onUndo: () => Promise<boolean>;
 }) {
   const tt = t.teacher;
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string; undoId?: string } | null>(null);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const value = Number(digitsFrom(amount));
   const valid = Number.isInteger(value) && value > 0 && value <= 100;
-
-  // The Undo button stays for 8 seconds after a save.
-  useEffect(() => {
-    if (!note?.undoId) return;
-    const timer = window.setTimeout(() => setNote((n) => (n ? { ...n, undoId: undefined } : n)), 8000);
-    return () => window.clearTimeout(timer);
-  }, [note?.undoId]);
 
   async function save(sign: 1 | -1) {
     if (!valid || busy) return;
     setBusy(true);
     setNote(null);
-    const id = await onSave(sign * value, reason.trim());
+    const ok = await onSave(sign * value, reason.trim());
     setBusy(false);
-    if (id === null) {
+    if (!ok) {
       setNote({ ok: false, text: tt.adjustFailed });
       return;
     }
-    setNote({ ok: true, text: tt.adjustSaved(sign * value), undoId: id || undefined });
+    setNote({ ok: true, text: tt.adjustSaved(sign * value) });
     setAmount('');
     setReason('');
   }
 
   async function undo() {
-    if (!note?.undoId || busy) return;
+    if (!canUndo || busy) return;
     setBusy(true);
-    const ok = await onUndo(note.undoId);
+    const ok = await onUndo();
     setBusy(false);
-    setNote(ok ? { ok: true, text: tt.undone } : { ok: false, text: tt.adjustFailed });
+    setNote(ok ? { ok: true, text: tt.undone } : { ok: false, text: tt.undoFailed });
   }
 
   return (
@@ -557,12 +558,12 @@ function AdjustForm({
       {note && (
         <p className={`ch-adjust__note${note.ok ? '' : ' ch-adjust__note--bad'}`} role="status">
           <span>{note.text}</span>
-          {note.undoId && (
-            <button className="ch-link ch-adjust__undo" type="button" disabled={busy} onClick={undo}>
-              {tt.undo}
-            </button>
-          )}
         </p>
+      )}
+      {canUndo && (
+        <button className="ch-link ch-adjust__undo" type="button" disabled={busy} onClick={undo}>
+          {tt.undo}
+        </button>
       )}
     </form>
   );

@@ -118,6 +118,7 @@ export interface ChallengeText {
     adjustFailed: string;
     undo: string;
     undone: string;
+    undoFailed: string;
   };
   prizes: {
     button: string;
@@ -206,8 +207,9 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       subtract: 'خصم',
       adjustSaved: (points) => `اتسجلت: ${points > 0 ? '+' : '−'}${Math.abs(points)}`,
       adjustFailed: 'ما اتسجلتش. جرّب تاني.',
-      undo: 'تراجع',
+      undo: 'تراجع عن آخر تعديل',
       undone: 'اتلغت.',
+      undoFailed: 'ما لقيناش آخر تعديل، يمكن اتمسح من الشيت.',
     },
     prizes: {
       button: 'الجوايز',
@@ -299,8 +301,9 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       subtract: 'Take away',
       adjustSaved: (points) => `Saved: ${points > 0 ? '+' : '−'}${Math.abs(points)}`,
       adjustFailed: 'Not saved. Please try again.',
-      undo: 'Undo',
+      undo: 'Undo last change',
       undone: 'Undone.',
+      undoFailed: 'Couldn’t find the last change; it may have been removed from the sheet.',
     },
     prizes: {
       button: 'Prizes',
