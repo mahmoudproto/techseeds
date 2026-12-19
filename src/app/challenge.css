@@ -1084,6 +1084,19 @@
   border-color: var(--line);
 }
 
+/* ---------- A shorter streak band ---------- */
+.ch-streak {
+  padding: 6px 0 5px;
+}
+
+.ch-streak__day {
+  gap: 3px;
+}
+
+.ch-tag {
+  line-height: 15px;
+}
+
 /* ---------- Phones (about 375px wide): everything fits without cutting off ---------- */
 .ch-class__body > * {
   min-width: 0;
@@ -1190,8 +1203,7 @@
   padding-inline: 0;
 }
 
-/* A narrower navy background behind the streak: it hugs the dots, from the first day's to the last.
-   The white lines between the dots are unchanged. */
+/* A narrower streak band: it hugs the dots, from the first day's dot to the last. */
 .ch-streak {
   position: relative;
   background: none;
