@@ -781,3 +781,47 @@
     animation: none;
   }
 }
+
+/* Streak count beside each child's name: grey at 0, warm once a streak is going. */
+.ch-kid__streak {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: #eef2f6;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.ch-kid__streak--on {
+  background: var(--yellow-tint);
+  color: #7a5600;
+}
+
+/* Children and teachers see the marks without tapping. */
+.ch-cell--view {
+  cursor: default;
+}
+
+.ch-prizes__soon {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 28px 16px 12px;
+  text-align: center;
+}
+
+.ch-prizes__gift {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.ch-prizes__soon .ch-prizes__note {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+}

@@ -87,20 +87,24 @@ export interface WeekScore {
   perfectDays: number;
 }
 
-/**
- * The week's streak groups, by day index: Fri-Sun and Mon-Wed. Each group with all
- * three rules kept on every day earns the streak bonus. Thursday (index 6) closes
- * the week: if all seven days are perfect it earns the perfect-week bonus.
- */
-export const STREAK_GROUPS: number[][] = [
-  [0, 1, 2],
-  [3, 4, 5],
-];
+export const STREAK_LENGTH = 3;
 export const FINAL_DAY = 6;
 
-/** Whether the streak group holding day `index` is complete (every day perfect). */
-export function groupComplete(group: number[], days: string[], log: ChildLog): boolean {
-  return group.every((i) => isPerfectDay(log[days[i]]));
+/**
+ * Where each day sits in a streak: 0 if it isn't perfect, otherwise 1, 2 or 3.
+ * A streak can start on any day. After the third day earns the bonus, the next
+ * perfect day starts a fresh count at 1.
+ */
+export function streakSteps(days: string[], log: ChildLog): number[] {
+  let run = 0;
+  return days.map((day) => {
+    if (!isPerfectDay(log[day])) {
+      run = 0;
+      return 0;
+    }
+    run = run === STREAK_LENGTH ? 1 : run + 1;
+    return run;
+  });
 }
 
 export function weekScore(days: string[], log: ChildLog): WeekScore {
@@ -111,7 +115,8 @@ export function weekScore(days: string[], log: ChildLog): WeekScore {
     rulePoints += dayPoints(entry);
     if (isPerfectDay(entry)) perfectDays += 1;
   }
-  const streakBonus = STREAK_GROUPS.filter((g) => groupComplete(g, days, log)).length * POINTS.streakBonus;
+  const streaks = streakSteps(days, log).filter((step) => step === STREAK_LENGTH).length;
+  const streakBonus = streaks * POINTS.streakBonus;
   const perfectWeekBonus = perfectDays === days.length ? POINTS.perfectWeekBonus : 0;
   return { rulePoints, streakBonus, perfectWeekBonus, total: rulePoints + streakBonus + perfectWeekBonus, perfectDays };
 }
@@ -120,34 +125,67 @@ export function weekScore(days: string[], log: ChildLog): WeekScore {
 export interface StreakDay {
   points: number;
   perfect: boolean;
-  /** This day and the next one are in the same group. */
+  /** 0 if not perfect, else 1-3: this day's place in its streak. */
+  step: number;
+  /** A line runs from this day to the next: a streak in progress or the next one to aim for. */
   linkedToNext: boolean;
-  /** ...and both are perfect, so the link lights up. */
+  /** ...and both days are kept in the same streak, so the line lights up. */
   linkLit: boolean;
-  /** Last day of a group: where the streak bonus shows. */
-  groupEnd: boolean;
-  /** The group ending here is complete. */
+  /** The third day of a streak: the bonus was earned here. */
   bonusEarned: boolean;
+  /** Where the streak in progress (or a new one) would earn its bonus. */
+  goal: boolean;
   /** Thursday, the day with the ring around it. */
   final: boolean;
 }
 
 export function streakRow(days: string[], log: ChildLog): StreakDay[] {
-  return days.map((day, i) => {
-    const group = STREAK_GROUPS.find((g) => g.includes(i));
-    const nextInGroup = !!group && group.includes(i + 1);
-    const perfect = isPerfectDay(log[day]);
-    const groupEnd = !!group && group[group.length - 1] === i;
-    return {
-      points: dayPoints(log[day]),
-      perfect,
-      linkedToNext: nextInGroup,
-      linkLit: nextInGroup && perfect && isPerfectDay(log[days[i + 1]]),
-      groupEnd,
-      bonusEarned: groupEnd && !!group && groupComplete(group, days, log),
-      final: i === FINAL_DAY,
-    };
-  });
+  const steps = streakSteps(days, log);
+  const logged = days.map((d) => isDayLogged(log[d]));
+  const row: StreakDay[] = days.map((day, i) => ({
+    points: dayPoints(log[day]),
+    perfect: steps[i] > 0,
+    step: steps[i],
+    linkedToNext: false,
+    linkLit: i + 1 < days.length && steps[i] > 0 && steps[i + 1] === steps[i] + 1,
+    bonusEarned: steps[i] === STREAK_LENGTH,
+    goal: false,
+    final: i === FINAL_DAY,
+  }));
+  for (const d of row) d.linkedToNext = d.linkLit;
+
+  // The path still to go: from a streak in progress, or from the first day not yet logged.
+  const first = logged.findIndex((l) => !l);
+  if (first !== -1) {
+    const before = first > 0 ? steps[first - 1] : 0;
+    const inProgress = before > 0 && before < STREAK_LENGTH;
+    const from = inProgress ? first - 1 : first;
+    const goal = inProgress ? first - 1 + (STREAK_LENGTH - before) : first + STREAK_LENGTH - 1;
+    if (goal < days.length && logged.slice(first, goal + 1).every((l) => !l)) {
+      for (let i = from; i < goal; i += 1) row[i].linkedToNext = true;
+      row[goal].goal = true;
+    }
+  }
+  return row;
+}
+
+/**
+ * Perfect days in a row up to today, across weeks. Today counts once it's perfect;
+ * a miss today resets it to 0; otherwise it counts back from yesterday.
+ */
+export function currentStreak(log: ChildLog, today: string): number {
+  const todayLog = log[today];
+  let day = today;
+  if (!isPerfectDay(todayLog)) {
+    if (todayLog && RULE_IDS.some((r) => todayLog[r] === 'missed')) return 0;
+    day = addDays(today, -1);
+  }
+  let count = 0;
+  while (isPerfectDay(log[day])) {
+    count += 1;
+    day = addDays(day, -1);
+  }
+  return count;
 }
 
 /** The most a child can earn in one week. */

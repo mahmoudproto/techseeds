@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { digitsOnly } from '@/lib/challenge/points';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -8,6 +7,12 @@ const MAX_BODY_BYTES = 4_000;
 const TIMEOUT_MS = 8000;
 const MARKS = new Set(['met', 'missed']);
 const RULES = ['bedtime', 'games', 'social'] as const;
+
+/** Spaces dropped; only letters and digits (Arabic digits too) kept; at most 40 characters. */
+function cleanLogin(value: unknown): string {
+  const text = String(value ?? '').replace(/\s+/g, '');
+  return /^[\p{L}\p{N}]{1,40}$/u.test(text) ? text : '';
+}
 
 function bad(error: string, status = 400) {
   return NextResponse.json({ ok: false, error }, { status });
@@ -35,15 +40,19 @@ export async function POST(request: Request) {
 
   const action = body.action;
   if (action !== 'login' && action !== 'load' && action !== 'save') return bad('action');
-  const phone = digitsOnly(String(body.phone ?? '')).slice(0, 15);
-  const code = digitsOnly(String(body.code ?? '')).slice(0, 12);
-  if (!phone || !code) return bad('login', 401);
+  // A parent's phone, or a child's or teacher's username; codes can mix digits and letters.
+  const login = cleanLogin(body.login ?? body.phone);
+  const code = cleanLogin(body.code);
+  if (!login || !code) return bad('login', 401);
 
-  const payload: Record<string, unknown> = { action, phone, code, secret: process.env.CHALLENGE_WEBHOOK_SECRET ?? '' };
+  const payload: Record<string, unknown> = { action, login, code, secret: process.env.CHALLENGE_WEBHOOK_SECRET ?? '' };
   if (action !== 'login') {
     const kid = String(body.kid ?? '');
+    const family = String(body.family ?? '');
     if (!/^[\w-]{1,20}$/.test(kid)) return bad('kid');
+    if (!/^[\w-]{0,20}$/.test(family)) return bad('kid');
     payload.kid = kid;
+    if (family) payload.family = family;
   }
   if (action === 'save') {
     const date = String(body.date ?? '');

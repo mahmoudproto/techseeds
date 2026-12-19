@@ -4,7 +4,9 @@ import {
   digitsOnly,
   isWeekRevealed,
   savedPoints,
+  currentStreak,
   streakRow,
+  streakSteps,
   todayIn,
   weekDays,
   weekScore,
@@ -54,20 +56,29 @@ describe('challenge points', () => {
     expect(weekScore(days, broken)).toMatchObject({ rulePoints: 17, streakBonus: 3, perfectWeekBonus: 0, total: 20 });
   });
 
-  it('gives the streak bonus only for the fixed groups Fri-Sun and Mon-Wed', () => {
-    const offset = week([undefined, ALL, ALL, ALL, undefined, undefined, undefined]); // Sat-Mon
-    expect(weekScore(days, offset).streakBonus).toBe(0);
-    const firstGroup = week([ALL, ALL, ALL]);
-    expect(weekScore(days, firstGroup).streakBonus).toBe(3);
+  it('starts a streak on any day and counts fresh after each bonus', () => {
+    // Sat, Sun, Mon perfect: one bonus even though it starts on Saturday.
+    const offset = week([undefined, ALL, ALL, ALL]);
+    expect(weekScore(days, offset).streakBonus).toBe(3);
+    // Six perfect days in a row: two bonuses, and day 4 starts a new count.
+    const six = week([ALL, ALL, ALL, ALL, ALL, ALL, { bedtime: 'missed', games: 'met', social: 'met' }]);
+    expect(streakSteps(days, six)).toEqual([1, 2, 3, 1, 2, 3, 0]);
+    expect(weekScore(days, six).streakBonus).toBe(6);
   });
 
-  it('lights the links between perfect days in the same group', () => {
-    const row = streakRow(days, week([ALL, ALL, { ...ALL, social: 'missed' }, ALL, ALL, ALL, ALL]));
-    expect(row.map((d) => d.linkLit)).toEqual([true, false, false, true, true, false, false]);
-    expect(row.map((d) => d.linkedToNext)).toEqual([true, true, false, true, true, false, false]);
-    expect(row.map((d) => d.bonusEarned)).toEqual([false, false, false, false, false, true, false]);
+  it('lights the links between perfect days of the same streak and shows the next goal', () => {
+    const row = streakRow(days, week([ALL, ALL]));
+    expect(row.map((d) => d.linkLit)).toEqual([true, false, false, false, false, false, false]);
+    expect(row.map((d) => d.linkedToNext)).toEqual([true, true, false, false, false, false, false]);
+    expect(row[2].goal).toBe(true);
     expect(row[6].final).toBe(true);
-    expect(row[2].points).toBe(2);
+  });
+
+  it('counts the streak across days and drops to 0 on a miss', () => {
+    const four = week([ALL, ALL, ALL, ALL]);
+    expect(currentStreak(four, days[4])).toBe(4);
+    four[days[4]] = { bedtime: 'missed' };
+    expect(currentStreak(four, days[4])).toBe(0);
   });
 
   it('opens the box when every day is logged or the week is over', () => {

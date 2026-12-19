@@ -8,18 +8,22 @@ import type { RuleId } from './points';
 
 export interface ChallengeKid {
   id: string;
+  /** Family id from the sheet. A teacher's list mixes families, so a child is family + id. */
+  family?: string;
   name: Record<Lang, string>;
 }
 
 export interface ChallengeAccount {
   id: string;
-  /** Egyptian mobile number, digits only. */
+  /** A parent's mobile number (digits), or a child's or teacher's username. */
   phone: string;
   /** Login code the academy gives the family. */
   code: string;
   kids: ChallengeKid[];
   /** 'sheet' when the account came from the Google Sheet, not the test list. */
   source?: 'sheet';
+  /** parent can tick and change; child and teacher only look. Missing means parent. */
+  role?: 'parent' | 'child' | 'teacher';
 }
 
 /**
@@ -35,12 +39,6 @@ export const TEST_ACCOUNTS: ChallengeAccount[] = [
       { id: 'kid-a', name: { ar: 'يوسف (تجريبي)', en: 'Youssef (test)' } },
       { id: 'kid-b', name: { ar: 'سلمى (تجريبي)', en: 'Salma (test)' } },
     ],
-  },
-  {
-    id: 'test-family-2',
-    phone: '01000000002',
-    code: '2222',
-    kids: [{ id: 'kid-a', name: { ar: 'آدم (تجريبي)', en: 'Adam (test)' } }],
   },
 ];
 
@@ -72,6 +70,8 @@ export interface ChallengeText {
   previewSheet: string;
   /** Shown under a child's card when a change could not reach the sheet. */
   syncError: string;
+  viewOnly: string;
+  streakChip: (days: number) => string;
   rules: Record<RuleId, { full: string; short: string; icon: string }>;
   days: string[];
   login: {
@@ -84,6 +84,7 @@ export interface ChallengeText {
     offline: string;
     testTitle: string;
     testLine: (phone: string, code: string, kids: number) => string;
+    testChild: string;
   };
   logout: string;
   week: (from: string, to: string) => string;
@@ -114,8 +115,6 @@ export interface ChallengeText {
     button: string;
     title: string;
     note: string;
-    placeholder: string;
-    points: (n: number) => string;
     close: string;
   };
   howPoints: { title: string; lines: string[] };
@@ -127,10 +126,12 @@ const EN_DAYS = ['Fri', 'Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu'];
 export const CHALLENGE: Record<Lang, ChallengeText> = {
   ar: {
     title: 'تحدي الشاشات الأسبوعي',
-    intro: 'سجّل كل يوم التزام طفلك بالتحدي. كل 3 أيام ورا بعض يلتزم فيهم بالقواعد التلاتة بياخد 3 نقاط زيادة، ومكافأة يوم الخميس مفاجأة في الصندوق.',
+    intro: 'سجّل كل يوم التزام طفلك بالتحدي. أي 3 أيام ورا بعض يلتزم فيهم بالقواعد التلاتة بياخد 3 نقاط زيادة، وبعدها العد بيبدأ من جديد. ومكافأة يوم الخميس مفاجأة في الصندوق.',
     preview: 'نسخة تجريبية: اللي بتسجّله بيتحفظ على الجهاز ده بس.',
     previewSheet: 'نسخة تجريبية: اللي بتسجّله بيتحفظ في شيت الأكاديمية.',
     syncError: 'آخر تعديل ما اتحفظش. اتأكد من النت ودوس تاني.',
+    viewOnly: 'عرض فقط: ولي الأمر هو اللي بيسجّل.',
+    streakChip: (n) => (n === 0 ? 'السلسلة: 0' : `🔥 ${n} ${n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم'} ورا بعض`),
     rules: {
       bedtime: { full: 'كل الأجهزة والشاشات مقفولة الساعة 10:30 بالليل', short: 'قفل 10:30', icon: '🌙' },
       games: { full: 'ألعاب ساعة واحدة في اليوم بالكتير', short: 'ألعاب ساعة', icon: '🎮' },
@@ -138,15 +139,16 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     },
     days: AR_DAYS,
     login: {
-      title: 'دخول أولياء الأمور',
-      text: 'ادخل برقم الموبايل والكود اللي الأكاديمية بعتتهولك.',
-      phone: 'رقم الموبايل',
+      title: 'تسجيل الدخول',
+      text: 'ولي الأمر يدخل برقم الموبايل، والطالب أو المدرس باسم الدخول، ومعاه الكود اللي الأكاديمية بعتته.',
+      phone: 'رقم الموبايل أو اسم الدخول',
       code: 'كود الدخول',
       submit: 'دخول',
-      error: 'الرقم أو الكود مش صحيح.',
+      error: 'البيانات أو الكود مش صحيح.',
       offline: 'مش قادرين نوصل دلوقتي. جرّب تاني بعد شوية.',
       testTitle: 'حسابات تجريبية للمعاينة',
       testLine: (phone, code, kids) => `${phone} · كود ${code} · ${kids === 1 ? 'طفل واحد' : `${kids} أطفال`}`,
+      testChild: 'YoussefTest · كود 1111 · دخول طالب (عرض فقط)',
     },
     logout: 'خروج',
     week: (from, to) => `من ${from} لـ ${to}`,
@@ -178,26 +180,27 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     prizes: {
       button: 'الجوايز',
       title: 'جوايز الأكاديمية',
-      note: 'الصور والنقاط دي أمثلة مؤقتة لحد ما نحدد الجوايز الحقيقية.',
-      placeholder: 'صورة مؤقتة',
-      points: (n) => `${n} نقطة`,
+      note: 'صور الجوايز ونقاطها جاية قريب.',
       close: 'قفل',
     },
     howPoints: {
       title: 'إزاي النقاط بتتحسب',
       lines: [
         'نقطة لكل قاعدة التزم بيها في اليوم (3 نقاط في اليوم بالكتير).',
-        '3 نقاط مكافأة لو التزم بالقواعد التلاتة من الجمعة للحد، و3 تانيين من الاتنين للأربع.',
+        '3 نقاط مكافأة لأي 3 أيام ورا بعض التزم فيهم بالقواعد التلاتة، من أي يوم يبدأ. بعد المكافأة العد بيبدأ من جديد.',
+        'لو فوّت يوم، السلسلة بترجع صفر.',
         'لو الأسبوع كله كامل لحد الخميس، بيكسب مكافأة مفاجأة بتظهر لما الصندوق يتفتح. أقصى مجموع في الأسبوع 35 نقطة.',
       ],
     },
   },
   en: {
     title: 'Weekly screen challenge',
-    intro: "Log your child's challenge every day. Each 3 days in a row with all three rules kept earn 3 extra points, and Thursday's reward is a surprise in the box.",
+    intro: "Log your child's challenge every day. Any 3 days in a row with all three rules kept earn 3 extra points, then the count starts again. Thursday's reward is a surprise in the box.",
     preview: 'Preview: what you log is saved on this device only.',
     previewSheet: 'Preview: what you log is saved to the academy’s sheet.',
     syncError: 'Your last change wasn’t saved. Check your connection and tap again.',
+    viewOnly: 'View only: the parent does the logging.',
+    streakChip: (n) => (n === 0 ? 'Streak: 0' : `🔥 ${n}-day streak`),
     rules: {
       bedtime: { full: 'All devices and screens off at 10:30 PM', short: 'Off 10:30', icon: '🌙' },
       games: { full: 'Games: 1 hour a day at most', short: 'Games 1h', icon: '🎮' },
@@ -205,15 +208,16 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     },
     days: EN_DAYS,
     login: {
-      title: 'Parent login',
-      text: 'Sign in with your mobile number and the code the academy sent you.',
-      phone: 'Mobile number',
+      title: 'Sign in',
+      text: 'Parents sign in with their mobile number, students and teachers with their username, plus the code the academy sent.',
+      phone: 'Mobile number or username',
       code: 'Login code',
       submit: 'Sign in',
-      error: 'That number or code is not right.',
+      error: 'That login or code is not right.',
       offline: 'We can’t connect right now. Please try again in a moment.',
       testTitle: 'Test accounts for the preview',
       testLine: (phone, code, kids) => `${phone} · code ${code} · ${kids === 1 ? '1 child' : `${kids} children`}`,
+      testChild: 'YoussefTest · code 1111 · student login (view only)',
     },
     logout: 'Sign out',
     week: (from, to) => `${from} to ${to}`,
@@ -245,16 +249,15 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     prizes: {
       button: 'Prizes',
       title: 'Academy prizes',
-      note: 'These pictures and points are placeholders until the real prizes are set.',
-      placeholder: 'Placeholder picture',
-      points: (n) => `${n} points`,
+      note: 'Prize pictures and their points are coming soon.',
       close: 'Close',
     },
     howPoints: {
       title: 'How points work',
       lines: [
         'One point for each rule kept that day (3 a day at most).',
-        'A 3-point bonus for all three rules kept Friday to Sunday, and another for Monday to Wednesday.',
+        'A 3-point bonus for any 3 days in a row with all three rules kept, starting on any day. After the bonus the count starts again.',
+        'Missing a day resets the streak to 0.',
         'A perfect week through Thursday earns a surprise bonus that shows when the box opens. The most a week can give is 35 points.',
       ],
     },

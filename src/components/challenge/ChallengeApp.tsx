@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/lib/site-content';
-import { CHALLENGE, PRIZES, TEST_ACCOUNTS, WEEKS_BACK, type ChallengeAccount, type ChallengeKid, type ChallengeText } from '@/lib/challenge/content';
+import { CHALLENGE, TEST_ACCOUNTS, WEEKS_BACK, type ChallengeAccount, type ChallengeKid, type ChallengeText } from '@/lib/challenge/content';
 import {
   POINTS,
   RULE_IDS,
@@ -12,6 +12,7 @@ import {
   digitsOnly,
   isWeekRevealed,
   savedPoints,
+  currentStreak,
   streakRow,
   todayIn,
   weekDays,
@@ -89,20 +90,24 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const p = digitsOnly(phone);
-    const c = digitsOnly(code);
+    const p = plain(phone);
+    const c = plain(code);
+    if (!p || !c) {
+      setError('login');
+      return;
+    }
     setBusy(true);
     setError(null);
-    const result = await remoteLogin({ phone: p, code: c });
+    const result = await remoteLogin({ login: p, code: c });
     setBusy(false);
     if (result.status === 'ok') {
       const { id, kids } = result.data.family;
-      onSignIn({ id, phone: p, code: c, kids, source: 'sheet' });
+      onSignIn({ id, phone: p, code: c, kids, source: 'sheet', role: result.data.role });
       return;
     }
     if (result.status === 'off') {
       // The sheets are not connected yet: use the test accounts.
-      const found = TEST_ACCOUNTS.find((a) => a.phone === p && a.code === c);
+      const found = TEST_ACCOUNTS.find((a) => a.phone === digitsOnly(p) && a.code === digitsOnly(c));
       if (found) onSignIn(found);
       else setError('login');
       return;
@@ -118,9 +123,11 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
         <span>{t.login.phone}</span>
         <input
           className="input"
-          type="tel"
-          inputMode="numeric"
-          autoComplete="tel"
+          type="text"
+          autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           dir="ltr"
           value={phone}
           onChange={(e) => {
@@ -134,8 +141,10 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
         <input
           className="input"
           type="text"
-          inputMode="numeric"
           autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           dir="ltr"
           value={code}
           onChange={(e) => {
@@ -160,10 +169,24 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
               {t.login.testLine(a.phone, a.code, a.kids.length)}
             </li>
           ))}
+          <li dir="auto">{t.login.testChild}</li>
         </ul>
       </div>
     </form>
   );
+}
+
+/** Spaces dropped and Arabic digits made plain, so a pasted phone or code still works. */
+function plain(value: string): string {
+  return value
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\s+/g, '');
+}
+
+/** Children and teachers look; only parents tick. */
+function canEdit(account: ChallengeAccount): boolean {
+  return !account.role || account.role === 'parent';
 }
 
 function formatDate(date: string, lang: Lang): string {
@@ -230,15 +253,15 @@ function Dashboard({
         </button>
       </div>
 
-      <ul className="ch-legend" aria-label={t.legend.tap}>
+      <ul className="ch-legend" aria-label={canEdit(account) ? t.legend.tap : t.viewOnly}>
         <li><span className="ch-dot ch-dot--met" aria-hidden="true">✓</span>{t.legend.met}</li>
         <li><span className="ch-dot ch-dot--missed" aria-hidden="true">✕</span>{t.legend.missed}</li>
         <li><span className="ch-dot" aria-hidden="true" />{t.legend.empty}</li>
       </ul>
-      <p className="ch-hint">{t.legend.tap}</p>
+      <p className="ch-hint">{canEdit(account) ? t.legend.tap : t.viewOnly}</p>
 
       {account.kids.map((kid) => (
-        <KidCard key={`${account.id}:${kid.id}`} t={t} lang={lang} account={account} kid={kid} days={days} today={today} />
+        <KidCard key={`${kid.family ?? account.id}:${kid.id}`} t={t} lang={lang} account={account} kid={kid} days={days} today={today} />
       ))}
 
       <details className="ch-how">
@@ -250,7 +273,7 @@ function Dashboard({
         </ul>
       </details>
 
-      <PrizesDialog t={t} lang={lang} dialogRef={prizesRef} />
+      <PrizesDialog t={t} dialogRef={prizesRef} />
     </>
   );
 }
@@ -276,26 +299,30 @@ function KidCard({
   days: string[];
   today: string;
 }) {
-  const [log, setLog] = useState<ChildLog>(() => loadLog(account.id, kid.id));
+  // A teacher sees children from many families, so each child's copy is kept under its own family.
+  const storeId = kid.family ?? account.id;
+  const [log, setLog] = useState<ChildLog>(() => loadLog(storeId, kid.id));
   const [syncFailed, setSyncFailed] = useState(false);
   const fromSheet = account.source === 'sheet';
-  const credentials = { phone: account.phone, code: account.code };
+  const editable = canEdit(account);
+  const credentials = { login: account.phone, code: account.code };
 
   useEffect(() => {
     // A sheet account shows the copy kept on this device first, then the sheet's.
     if (!fromSheet) return;
     let live = true;
-    remoteLoad({ phone: account.phone, code: account.code }, kid.id).then((result) => {
+    remoteLoad({ login: account.phone, code: account.code }, kid).then((result) => {
       if (!live || result.status !== 'ok') return;
       setLog(result.data.log);
-      saveLog(account.id, kid.id, result.data.log);
+      saveLog(storeId, kid.id, result.data.log);
     });
     return () => {
       live = false;
     };
-  }, [fromSheet, account.id, account.phone, account.code, kid.id]);
+  }, [fromSheet, storeId, account.phone, account.code, kid]);
 
   function toggle(day: string, rule: RuleId) {
+    if (!editable) return;
     const entry = { ...(log[day] ?? {}) };
     const mark = nextMark(entry[rule]);
     if (mark) entry[rule] = mark;
@@ -304,21 +331,25 @@ function KidCard({
     if (Object.keys(entry).length) next[day] = entry;
     else delete next[day];
     setLog(next);
-    saveLog(account.id, kid.id, next);
+    saveLog(storeId, kid.id, next);
     if (fromSheet) {
-      remoteSave(credentials, kid.id, day, entry).then((result) => setSyncFailed(result.status !== 'ok'));
+      remoteSave(credentials, kid, day, entry).then((result) => setSyncFailed(result.status !== 'ok'));
     }
   }
 
   const revealed = isWeekRevealed(days, log, today);
   const score = weekScore(days, log);
   const saved = savedPoints(log, today);
+  const streak = currentStreak(log, today);
   const name = kid.name[lang];
 
   return (
     <section className="card ch-kid" aria-label={name}>
       <header className="ch-kid__head">
-        <h2 className="ch-kid__name">{name}</h2>
+        <h2 className="ch-kid__name">
+          {name}
+          <span className={`ch-kid__streak${streak > 0 ? ' ch-kid__streak--on' : ''}`}>{t.streakChip(streak)}</span>
+        </h2>
         <span className="ch-kid__saved">{t.saved(saved)}</span>
       </header>
 
@@ -360,6 +391,18 @@ function KidCard({
                     </span>
                   );
                 }
+                if (!editable) {
+                  return (
+                    <span
+                      key={day}
+                      role="img"
+                      className={`ch-cell ch-cell--view${mark ? ` ch-cell--${mark}` : ''}${state === 'today' ? ' ch-cell--today' : ''}`}
+                      aria-label={t.markLabel(r.full, dayName, mark ?? 'empty')}
+                    >
+                      <span aria-hidden="true">{mark === 'met' ? '✓' : mark === 'missed' ? '✕' : ''}</span>
+                    </span>
+                  );
+                }
                 return (
                   <button
                     key={day}
@@ -397,9 +440,9 @@ function KidCard({
 }
 
 /**
- * The streak row under the circles: each day's points, white links between the days
- * of each 3-day group, and a white ring around Thursday, so parents can see what
- * keeping the chain going will earn.
+ * The streak row under the circles: each day's points, white lines that follow the
+ * child's actual streak (any 3 kept days in a row), a dashed +3 where the streak in
+ * progress would pay off, and a white ring around Thursday.
  */
 function StreakRow({
   t,
@@ -431,7 +474,7 @@ function StreakRow({
             .filter(Boolean)
             .join(' ');
           let tag: React.ReactNode = null;
-          if (d.groupEnd) {
+          if (d.bonusEarned || d.goal) {
             tag = (
               <span className={`ch-tag${d.bonusEarned ? ' ch-tag--earned' : ''}`}>
                 +{POINT_VALUES.streak}
@@ -453,7 +496,7 @@ function StreakRow({
                 <span className="ch-node__dot">{d.points}</span>
               </span>
               {tag}
-              <span className="sr-only">{t.streak.dayLabel(`${t.days[i]} ${dayOfMonth(days[i])}`, d.points, d.groupEnd ? d.bonusEarned : null)}</span>
+              <span className="sr-only">{t.streak.dayLabel(`${t.days[i]} ${dayOfMonth(days[i])}`, d.points, d.bonusEarned ? true : d.goal ? false : null)}</span>
             </li>
           );
         })}
@@ -484,11 +527,9 @@ function MysteryBox({ t, revealed, total }: { t: ChallengeText; revealed: boolea
 
 function PrizesDialog({
   t,
-  lang,
   dialogRef,
 }: {
   t: ChallengeText;
-  lang: Lang;
   dialogRef: React.RefObject<HTMLDialogElement | null>;
 }) {
   return (
@@ -508,26 +549,10 @@ function PrizesDialog({
             {t.prizes.close}
           </button>
         </div>
-        <p className="ch-prizes__note">{t.prizes.note}</p>
-        <ul className="ch-prizes__list">
-          {PRIZES.map((prize) => (
-            <li key={prize.id} className="ch-prize">
-              <span className="ch-prize__pic">
-                {prize.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={prize.image} alt="" />
-                ) : (
-                  <>
-                    <span className="ch-prize__icon" aria-hidden="true">{prize.icon}</span>
-                    <span className="ch-prize__tag">{t.prizes.placeholder}</span>
-                  </>
-                )}
-              </span>
-              <span className="ch-prize__name">{prize.name[lang]}</span>
-              <span className="ch-prize__points">{t.prizes.points(prize.points)}</span>
-            </li>
-          ))}
-        </ul>
+        <div className="ch-prizes__soon">
+          <span className="ch-prizes__gift" aria-hidden="true">🎁</span>
+          <p className="ch-prizes__note">{t.prizes.note}</p>
+        </div>
       </div>
     </dialog>
   );

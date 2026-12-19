@@ -31,18 +31,21 @@ async function call<T>(body: Record<string, unknown>): Promise<RemoteResult<T>> 
 }
 
 export interface Credentials {
-  phone: string;
+  /** A parent's phone, or a child's or teacher's username. */
+  login: string;
   code: string;
 }
 
+export type Role = 'parent' | 'child' | 'teacher';
+
 export function remoteLogin(c: Credentials) {
-  return call<{ family: { id: string; kids: ChallengeKid[] } }>({ action: 'login', ...c });
+  return call<{ role: Role; family: { id: string; kids: ChallengeKid[] } }>({ action: 'login', ...c });
 }
 
-export function remoteLoad(c: Credentials, kid: string) {
-  return call<{ log: ChildLog }>({ action: 'load', ...c, kid });
+export function remoteLoad(c: Credentials, kid: ChallengeKid) {
+  return call<{ log: ChildLog }>({ action: 'load', ...c, kid: kid.id, family: kid.family ?? '' });
 }
 
-export function remoteSave(c: Credentials, kid: string, date: string, day: DayLog) {
-  return call<{ ok: true }>({ action: 'save', ...c, kid, date, day });
+export function remoteSave(c: Credentials, kid: ChallengeKid, date: string, day: DayLog) {
+  return call<{ ok: true }>({ action: 'save', ...c, kid: kid.id, family: kid.family ?? '', date, day });
 }
