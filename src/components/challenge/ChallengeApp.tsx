@@ -85,7 +85,7 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div className="shell shell--narrow ch">
+    <div className={`shell ${account?.role === 'teacher' ? 'ch--wide' : 'shell--narrow'} ch`}>
       <h1 className="ch__title">{t.title}</h1>
       <p className="ch__intro">{t.intro}</p>
       <p className="ch__preview" role="note">{t.previewSheet}</p>
@@ -353,7 +353,6 @@ function TeacherDashboard({
     };
   }, [account.phone, account.code, version]);
 
-  const open = account.kids.find((k) => kidKey(k) === openKey) ?? null;
   const classes = (account.classes ?? []).filter((c) => c !== '*').join('، ');
 
   return (
@@ -371,30 +370,7 @@ function TeacherDashboard({
       <h2 className="ch-class__title">{tt.classTitle(classes)}</h2>
       <WeekNav t={t} lang={lang} days={days} offset={offset} setOffset={setOffset} />
 
-      {open ? (
-        <>
-          <button className="ch-link ch-class__back" type="button" onClick={() => setOpenKey(null)}>
-            <span aria-hidden="true">{lang === 'ar' ? '→' : '←'}</span> {tt.back}
-          </button>
-          <KidCard
-            key={`${openKey}:${version}`}
-            t={t}
-            lang={lang}
-            account={account}
-            kid={open}
-            days={days}
-            today={today}
-          />
-          <AdjustForm
-            t={t}
-            onSave={async (points, reason) => {
-              const result = await remoteAdjust({ login: account.phone, code: account.code }, open, points, reason);
-              if (result.status === 'ok') setVersion((v) => v + 1);
-              return result.status === 'ok';
-            }}
-          />
-        </>
-      ) : failed ? (
+      {failed ? (
         <div className="card ch-class__note" role="alert">
           <p>{tt.loadError}</p>
           <button className="btn btn--small" type="button" onClick={() => setVersion((v) => v + 1)}>
@@ -427,8 +403,15 @@ function TeacherDashboard({
               const streak = currentStreak(log, today);
               const name = kid.name[lang];
               return (
-                <li key={key}>
-                  <button className="ch-class__row" type="button" onClick={() => setOpenKey(key)} aria-label={tt.open(name)}>
+                <Fragment key={key}>
+                <li>
+                  <button
+                    className={`ch-class__row${openKey === key ? ' ch-class__row--open' : ''}`}
+                    type="button"
+                    aria-expanded={openKey === key}
+                    aria-label={tt.open(name)}
+                    onClick={() => setOpenKey(openKey === key ? null : key)}
+                  >
                     <span className={`ch-class__dot ch-class__dot--${dot}`} title={tt.yesterday[dot]}>
                       <span className="sr-only">{tt.yesterday[dot]}</span>
                     </span>
@@ -440,6 +423,31 @@ function TeacherDashboard({
                     <span className="ch-class__num ch-class__num--total">{total}</span>
                   </button>
                 </li>
+                {openKey === key && (
+                  <li className="ch-class__open">
+                    {/* The points card sits on the left on wide screens, under the week on phones. */}
+                    <div className="ch-class__body">
+                      <AdjustForm
+                        t={t}
+                        onSave={async (points, reason) => {
+                          const result = await remoteAdjust({ login: account.phone, code: account.code }, kid, points, reason);
+                          if (result.status === 'ok') setVersion((v) => v + 1);
+                          return result.status === 'ok';
+                        }}
+                      />
+                      <KidCard
+                        key={`${key}:${version}`}
+                        t={t}
+                        lang={lang}
+                        account={account}
+                        kid={kid}
+                        days={days}
+                        today={today}
+                      />
+                    </div>
+                  </li>
+                )}
+                </Fragment>
               );
             })}
           </ul>

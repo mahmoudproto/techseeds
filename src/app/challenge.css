@@ -1014,3 +1014,56 @@
     padding-inline: 10px;
   }
 }
+
+/* ---------- Teacher: a student's week opens in place ---------- */
+.ch--wide {
+  max-width: 1040px;
+}
+
+.ch-class__row--open {
+  background: var(--blue-panel);
+}
+
+.ch-class__open {
+  padding: 4px 12px 14px;
+  background: var(--blue-panel);
+}
+
+.ch-class__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* On phones the week comes first, then the points card. */
+.ch-class__body > .ch-adjust {
+  order: 2;
+}
+
+.ch-class__open .card {
+  margin-bottom: 0;
+  box-shadow: none;
+  border: 1px solid var(--border);
+}
+
+/* Wide screens: points card on the physical left, the week beside it, in Arabic too. */
+@media (min-width: 900px) {
+  .ch-class__body {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    direction: ltr;
+  }
+
+  .ch-class__body > .ch-adjust {
+    order: 0;
+  }
+
+  [dir='rtl'] .ch-class__body > * {
+    direction: rtl;
+  }
+
+  .ch-adjust__fields {
+    grid-template-columns: 1fr;
+  }
+}
