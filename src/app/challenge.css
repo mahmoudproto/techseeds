@@ -1202,3 +1202,28 @@
   box-shadow: none;
   padding-inline: 0;
 }
+
+/* A narrower streak band: it hugs the dots, from the first day's dot to the last. */
+.ch-streak {
+  position: relative;
+  background: none;
+}
+
+.ch-streak::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: calc(100% / 14 - 22px);
+  border-radius: var(--r-md);
+  background: var(--navy);
+}
+
+.ch-streak > li {
+  z-index: 1;
+}
+
+@media (max-width: 420px) {
+  .ch-streak::before {
+    inset-inline: calc(100% / 14 - 17px);
+  }
+}
