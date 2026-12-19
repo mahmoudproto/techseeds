@@ -1307,3 +1307,23 @@
 .ch-adjust__undo {
   margin-top: 6px;
 }
+
+/* Add and take away sit centred in their row; take away is red, same shape as add. */
+.ch-adjust__buttons {
+  justify-content: center;
+}
+
+.ch-adjust__minus {
+  background: var(--danger);
+  box-shadow: 0 5px 0 #9a2a22;
+}
+
+.ch-adjust__minus:active {
+  box-shadow: 0 2px 0 #9a2a22;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ch-adjust__minus:hover {
+    background: #a92e25;
+  }
+}
