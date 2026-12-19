@@ -409,18 +409,26 @@ function TeacherDashboard({
                     className={`ch-class__row${openKey === key ? ' ch-class__row--open' : ''}`}
                     type="button"
                     aria-expanded={openKey === key}
-                    aria-label={tt.open(name)}
+                    title={tt.open(name)}
                     onClick={() => setOpenKey(openKey === key ? null : key)}
                   >
                     <span className={`ch-class__dot ch-class__dot--${dot}`} title={tt.yesterday[dot]}>
+                      <span aria-hidden="true">{dot === 'met' ? '✓' : dot === 'missed' ? '✕' : ''}</span>
                       <span className="sr-only">{tt.yesterday[dot]}</span>
                     </span>
                     <span className="ch-class__name">{name}</span>
                     <span className={`ch-class__streak${streak > 0 ? ' ch-class__streak--on' : ''}`}>
+                      <span className="sr-only">{tt.streak}: </span>
                       {streak > 0 ? `🔥 ${streak}` : '0'}
                     </span>
-                    <span className="ch-class__num">{week}</span>
-                    <span className="ch-class__num ch-class__num--total">{total}</span>
+                    <span className="ch-class__num">
+                      <span className="sr-only">{tt.week}: </span>
+                      {week}
+                    </span>
+                    <span className="ch-class__num ch-class__num--total">
+                      <span className="sr-only">{tt.total}: </span>
+                      {total}
+                    </span>
                   </button>
                 </li>
                 {openKey === key && (
@@ -494,6 +502,7 @@ function AdjustForm({ t, onSave }: { t: ChallengeText; onSave: (points: number, 
             inputMode="numeric"
             dir="ltr"
             maxLength={3}
+            placeholder="1–100"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />

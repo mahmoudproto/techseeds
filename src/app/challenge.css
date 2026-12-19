@@ -1149,3 +1149,56 @@
     flex: 1 1 120px;
   }
 }
+
+/* ---------- Design review fixes ---------- */
+/* The ✕ on a missed circle now reads clearly (navy on grey, not white on grey). */
+.ch-cell--missed,
+.ch-dot--missed {
+  color: var(--navy);
+}
+
+/* Yesterday's dot carries a mark too, so it doesn't rely on red and green alone. */
+.ch-class__dot {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.ch-class__head,
+.ch-class__row {
+  grid-template-columns: 16px minmax(0, 1fr) 56px 48px 56px;
+}
+
+@media (max-width: 420px) {
+  .ch-class__head,
+  .ch-class__row {
+    grid-template-columns: 16px minmax(0, 1fr) 48px 40px 48px;
+  }
+}
+
+/* A clear keyboard ring on each student row. */
+.ch-class__row:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+/* Numbers line up from row to row. */
+.ch-class__num,
+.ch-class__streak,
+.ch-kid__saved,
+.ch-node__dot {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The open student's week sits on the tinted panel instead of a card inside a card. */
+.ch-class__open .ch-kid {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0;
+}
