@@ -23,6 +23,7 @@ import {
   type RuleId,
   type StreakDay,
 } from '@/lib/challenge/points';
+import ChallengeIcon from '@/components/challenge/ChallengeIcon';
 import { loadLog, loadSession, saveLog, saveSession } from '@/lib/challenge/store';
 import {
   kidKey,
@@ -31,6 +32,7 @@ import {
   remoteLoad,
   remoteLogin,
   remoteSave,
+  remoteUndo,
   type TeacherPoints,
 } from '@/lib/challenge/remote';
 
@@ -88,7 +90,6 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
     <div className={`shell ${account?.role === 'teacher' ? 'ch--wide' : 'shell--narrow'} ch`}>
       <h1 className="ch__title">{t.title}</h1>
       <p className="ch__intro">{t.intro}</p>
-      <p className="ch__preview" role="note">{t.previewSheet}</p>
       {!ready ? (
         <div className="ch__loading" aria-busy="true" />
       ) : account?.role === 'teacher' ? (
@@ -223,7 +224,7 @@ function Dashboard({
     <>
       <div className="ch-bar">
         <button className="btn btn--small ch-bar__prizes" type="button" onClick={() => prizesRef.current?.showModal()}>
-          <span aria-hidden="true">🎁</span>
+          <ChallengeIcon name="gift" />
           <span>{t.prizes.button}</span>
         </button>
         <button className="ch-link" type="button" onClick={onSignOut}>
@@ -359,7 +360,7 @@ function TeacherDashboard({
     <>
       <div className="ch-bar">
         <button className="btn btn--small ch-bar__prizes" type="button" onClick={() => prizesRef.current?.showModal()}>
-          <span aria-hidden="true">🎁</span>
+          <ChallengeIcon name="gift" />
           <span>{t.prizes.button}</span>
         </button>
         <button className="ch-link" type="button" onClick={onSignOut}>
@@ -384,7 +385,7 @@ function TeacherDashboard({
       ) : (
         <>
           <p className="ch-hint">{tt.hint}</p>
-          <ul className="card ch-class">
+          <ul className={`card ch-class${openKey ? ' ch-class--wide' : ''}`}>
             <li className="ch-class__head" aria-hidden="true">
               <span />
               <span />
@@ -419,7 +420,8 @@ function TeacherDashboard({
                     <span className="ch-class__name">{name}</span>
                     <span className={`ch-class__streak${streak > 0 ? ' ch-class__streak--on' : ''}`}>
                       <span className="sr-only">{tt.streak}: </span>
-                      {streak > 0 ? `🔥 ${streak}` : '0'}
+                      {streak > 0 && <ChallengeIcon name="flame" size={14} />}
+                      {streak}
                     </span>
                     <span className="ch-class__num">
                       <span className="sr-only">{tt.week}: </span>
@@ -439,6 +441,12 @@ function TeacherDashboard({
                         t={t}
                         onSave={async (points, reason) => {
                           const result = await remoteAdjust({ login: account.phone, code: account.code }, kid, points, reason);
+                          if (result.status !== 'ok') return null;
+                          setVersion((v) => v + 1);
+                          return result.data.id ?? '';
+                        }}
+                        onUndo={async (id) => {
+                          const result = await remoteUndo({ login: account.phone, code: account.code }, kid, id);
                           if (result.status === 'ok') setVersion((v) => v + 1);
                           return result.status === 'ok';
                         }}
@@ -467,27 +475,53 @@ function TeacherDashboard({
   );
 }
 
-/** The teacher's box to add or take away points from the open student. */
-function AdjustForm({ t, onSave }: { t: ChallengeText; onSave: (points: number, reason: string) => Promise<boolean> }) {
+/** The teacher's box to add or take away points from the open student, with a short Undo. */
+function AdjustForm({
+  t,
+  onSave,
+  onUndo,
+}: {
+  t: ChallengeText;
+  /** Resolves to the saved entry's id ('' if none came back), or null if it wasn't saved. */
+  onSave: (points: number, reason: string) => Promise<string | null>;
+  onUndo: (id: string) => Promise<boolean>;
+}) {
   const tt = t.teacher;
   const [amount, setAmount] = useState('');
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [note, setNote] = useState<{ ok: boolean; text: string; undoId?: string } | null>(null);
   const value = Number(digitsFrom(amount));
   const valid = Number.isInteger(value) && value > 0 && value <= 100;
+
+  // The Undo button stays for 8 seconds after a save.
+  useEffect(() => {
+    if (!note?.undoId) return;
+    const timer = window.setTimeout(() => setNote((n) => (n ? { ...n, undoId: undefined } : n)), 8000);
+    return () => window.clearTimeout(timer);
+  }, [note?.undoId]);
 
   async function save(sign: 1 | -1) {
     if (!valid || busy) return;
     setBusy(true);
     setNote(null);
-    const ok = await onSave(sign * value, reason.trim());
+    const id = await onSave(sign * value, reason.trim());
     setBusy(false);
-    setNote({ ok, text: ok ? tt.adjustSaved(sign * value) : tt.adjustFailed });
-    if (ok) {
-      setAmount('');
-      setReason('');
+    if (id === null) {
+      setNote({ ok: false, text: tt.adjustFailed });
+      return;
     }
+    setNote({ ok: true, text: tt.adjustSaved(sign * value), undoId: id || undefined });
+    setAmount('');
+    setReason('');
+  }
+
+  async function undo() {
+    if (!note?.undoId || busy) return;
+    setBusy(true);
+    const ok = await onUndo(note.undoId);
+    setBusy(false);
+    setNote(ok ? { ok: true, text: tt.undone } : { ok: false, text: tt.adjustFailed });
   }
 
   return (
@@ -522,7 +556,12 @@ function AdjustForm({ t, onSave }: { t: ChallengeText; onSave: (points: number, 
       </div>
       {note && (
         <p className={`ch-adjust__note${note.ok ? '' : ' ch-adjust__note--bad'}`} role="status">
-          {note.text}
+          <span>{note.text}</span>
+          {note.undoId && (
+            <button className="ch-link ch-adjust__undo" type="button" disabled={busy} onClick={undo}>
+              {tt.undo}
+            </button>
+          )}
         </p>
       )}
     </form>
@@ -606,7 +645,10 @@ function KidCard({
       <header className="ch-kid__head">
         <h2 className="ch-kid__name">
           {name}
-          <span className={`ch-kid__streak${streak > 0 ? ' ch-kid__streak--on' : ''}`}>{t.streakChip(streak)}</span>
+          <span className={`ch-kid__streak${streak > 0 ? ' ch-kid__streak--on' : ''}`}>
+            {streak > 0 && <ChallengeIcon name="flame" size={14} />}
+            {t.streakChip(streak)}
+          </span>
         </h2>
         <span className="ch-kid__saved">{t.saved(saved)}</span>
       </header>
@@ -631,7 +673,7 @@ function KidCard({
           return (
             <Fragment key={rule}>
               <span className="ch-rule" title={r.full}>
-                <span className="ch-rule__icon" aria-hidden="true">{r.icon}</span>
+                <span className="ch-rule__icon" aria-hidden="true"><ChallengeIcon name={r.icon} /></span>
                 <span className="ch-rule__text">{r.short}</span>
               </span>
               {days.map((day, i) => {
@@ -730,7 +772,7 @@ function StreakRow({
   return (
     <>
       <span className="ch-rule ch-rule--streak">
-        <span className="ch-rule__icon" aria-hidden="true">🔗</span>
+        <span className="ch-rule__icon" aria-hidden="true"><ChallengeIcon name="link" /></span>
         <span className="ch-rule__text">{t.streak.label}</span>
       </span>
       <ol className="ch-streak" aria-label={t.streak.aria}>
@@ -820,7 +862,7 @@ function PrizesDialog({
           </button>
         </div>
         <div className="ch-prizes__soon">
-          <span className="ch-prizes__gift" aria-hidden="true">🎁</span>
+          <span className="ch-prizes__gift" aria-hidden="true"><ChallengeIcon name="gift" size={44} /></span>
           <p className="ch-prizes__note">{t.prizes.note}</p>
         </div>
       </div>

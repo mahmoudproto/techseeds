@@ -1227,3 +1227,85 @@
     inset-inline: calc(100% / 14 - 17px);
   }
 }
+
+/* ---------- Drawn icons in place of emoji ---------- */
+.ch-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.2em;
+}
+
+.ch-rule__icon {
+  display: grid;
+  place-items: center;
+  color: var(--navy);
+}
+
+.ch-kid__streak,
+.ch-class__streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ch-kid__streak--on .ch-icon,
+.ch-class__streak--on .ch-icon {
+  color: #d97706;
+}
+
+.ch-bar__prizes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ch-prizes__gift {
+  color: var(--green);
+}
+
+/* ---------- Teacher list: narrow, widening smoothly when a student opens ---------- */
+.ch-class {
+  max-width: 640px;
+  margin-inline: auto;
+  transition: max-width 0.45s var(--ease-out);
+}
+
+.ch-class--wide {
+  max-width: 1040px;
+}
+
+.ch-class__open {
+  animation: ch-open 0.4s var(--ease-out) both;
+}
+
+@keyframes ch-open {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Undo after teacher points ---------- */
+.ch-adjust__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ch-adjust__undo {
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-class,
+  .ch-class__open {
+    transition: none;
+    animation: none;
+  }
+}

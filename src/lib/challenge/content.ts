@@ -4,6 +4,7 @@
 
 import type { Lang } from '@/lib/site-content';
 import type { RuleId } from './points';
+import type { ChallengeIconName } from '@/components/challenge/ChallengeIcon';
 
 export interface ChallengeKid {
   id: string;
@@ -57,7 +58,7 @@ export interface ChallengeText {
   syncError: string;
   viewOnly: string;
   streakChip: (days: number) => string;
-  rules: Record<RuleId, { full: string; short: string; icon: string }>;
+  rules: Record<RuleId, { full: string; short: string; icon: ChallengeIconName }>;
   days: string[];
   login: {
     title: string;
@@ -115,6 +116,8 @@ export interface ChallengeText {
     subtract: string;
     adjustSaved: (points: number) => string;
     adjustFailed: string;
+    undo: string;
+    undone: string;
   };
   prizes: {
     button: string;
@@ -136,11 +139,11 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     previewSheet: 'نسخة تجريبية: اللي بتسجّله بيتحفظ في شيت الأكاديمية.',
     syncError: 'آخر تعديل ما اتحفظش. اتأكد من النت ودوس تاني.',
     viewOnly: 'عرض فقط: ولي الأمر هو اللي بيسجّل.',
-    streakChip: (n) => (n === 0 ? 'السلسلة: 0' : `🔥 ${n} ${n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم'} ورا بعض`),
+    streakChip: (n) => (n === 0 ? 'السلسلة: 0' : `${n} ${n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم'} ورا بعض`),
     rules: {
-      bedtime: { full: 'كل الأجهزة والشاشات مقفولة الساعة 10:30 بالليل', short: 'قفل 10:30', icon: '🌙' },
-      games: { full: 'ألعاب ساعة واحدة في اليوم بالكتير', short: 'ألعاب ساعة', icon: '🎮' },
-      social: { full: 'سوشيال ميديا نص ساعة في اليوم بالكتير', short: 'سوشيال ½ ساعة', icon: '📱' },
+      bedtime: { full: 'كل الأجهزة والشاشات مقفولة الساعة 10:30 بالليل', short: 'قفل 10:30', icon: 'moon' },
+      games: { full: 'ألعاب ساعة واحدة في اليوم بالكتير', short: 'ألعاب ساعة', icon: 'game' },
+      social: { full: 'سوشيال ميديا نص ساعة في اليوم بالكتير', short: 'سوشيال ½ ساعة', icon: 'phone' },
     },
     days: AR_DAYS,
     login: {
@@ -203,6 +206,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       subtract: 'خصم',
       adjustSaved: (points) => `اتسجلت: ${points > 0 ? '+' : '−'}${Math.abs(points)}`,
       adjustFailed: 'ما اتسجلتش. جرّب تاني.',
+      undo: 'تراجع',
+      undone: 'اتلغت.',
     },
     prizes: {
       button: 'الجوايز',
@@ -227,11 +232,11 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     previewSheet: 'Preview: what you log is saved to the academy’s sheet.',
     syncError: 'Your last change wasn’t saved. Check your connection and tap again.',
     viewOnly: 'View only: the parent does the logging.',
-    streakChip: (n) => (n === 0 ? 'Streak: 0' : `🔥 ${n}-day streak`),
+    streakChip: (n) => (n === 0 ? 'Streak: 0' : `${n}-day streak`),
     rules: {
-      bedtime: { full: 'All devices and screens off at 10:30 PM', short: 'Off 10:30', icon: '🌙' },
-      games: { full: 'Games: 1 hour a day at most', short: 'Games 1h', icon: '🎮' },
-      social: { full: 'Social media: 30 minutes a day at most', short: 'Social 30m', icon: '📱' },
+      bedtime: { full: 'All devices and screens off at 10:30 PM', short: 'Off 10:30', icon: 'moon' },
+      games: { full: 'Games: 1 hour a day at most', short: 'Games 1h', icon: 'game' },
+      social: { full: 'Social media: 30 minutes a day at most', short: 'Social 30m', icon: 'phone' },
     },
     days: EN_DAYS,
     login: {
@@ -294,6 +299,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       subtract: 'Take away',
       adjustSaved: (points) => `Saved: ${points > 0 ? '+' : '−'}${Math.abs(points)}`,
       adjustFailed: 'Not saved. Please try again.',
+      undo: 'Undo',
+      undone: 'Undone.',
     },
     prizes: {
       button: 'Prizes',

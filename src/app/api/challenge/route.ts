@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   }
 
   const action = body.action;
-  if (!['login', 'load', 'save', 'class', 'adjust'].includes(String(action))) return bad('action');
+  if (!['login', 'load', 'save', 'class', 'adjust', 'undo'].includes(String(action))) return bad('action');
   // A parent's phone, or a child's or teacher's username; codes can mix digits and letters.
   const login = cleanLogin(body.login ?? body.phone);
   const code = cleanLogin(body.code);
@@ -54,6 +54,11 @@ export async function POST(request: Request) {
     if (!/^[\w-]{0,20}$/.test(family)) return bad('kid');
     payload.kid = kid;
     if (family) payload.family = family;
+  }
+  if (action === 'undo') {
+    const id = String(body.id ?? '');
+    if (!/^[\w-]{8,64}$/.test(id)) return bad('id');
+    payload.id = id;
   }
   if (action === 'adjust') {
     const points = Number(body.points);

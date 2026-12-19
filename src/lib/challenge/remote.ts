@@ -44,6 +44,7 @@ export interface TeacherPoints {
   points: number;
   reason: string;
   by: string;
+  id?: string;
 }
 
 export function remoteLogin(c: Credentials) {
@@ -60,7 +61,11 @@ export function remoteClass(c: Credentials) {
 }
 
 export function remoteAdjust(c: Credentials, kid: ChallengeKid, points: number, reason: string) {
-  return call<{ ok: true }>({ action: 'adjust', ...c, kid: kid.id, family: kid.family ?? '', points, reason });
+  return call<{ ok: true; id?: string }>({ action: 'adjust', ...c, kid: kid.id, family: kid.family ?? '', points, reason });
+}
+
+export function remoteUndo(c: Credentials, kid: ChallengeKid, id: string) {
+  return call<{ ok: true }>({ action: 'undo', ...c, kid: kid.id, family: kid.family ?? '', id });
 }
 
 export function kidKey(kid: ChallengeKid): string {

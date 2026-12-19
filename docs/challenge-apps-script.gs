@@ -16,7 +16,7 @@
  * Records sheet, first tab, one row per child per day:
  *   آخر تعديل · رقم العائلة · رقم الطفل · اسم الطفل · اليوم · قفل 10:30 · ألعاب ساعة · سوشيال ½ ساعة · نقاط اليوم (formula)
  * Records sheet, tab "نقاط المدرس": points a teacher added or took away, one row each:
- *   الوقت · رقم العائلة · رقم الطفل · اسم الطفل · النقاط (+/−) · السبب · المدرس
+ *   الوقت · رقم العائلة · رقم الطفل · اسم الطفل · النقاط (+/−) · السبب · المدرس · الرقم (for Undo)
  */
 
 // The ID of the RECORDS sheet ("Tech Seeds – تحدي الشاشات – السجلات"): the part of its link between /d/ and /edit.
@@ -74,8 +74,12 @@ function doPost(e) {
       if (user.role !== 'teacher') return reply({ ok: false, error: 'teacher-only' });
       const points = Number(data.points);
       if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 100) return reply({ ok: false, error: 'points' });
-      addExtra(kid, points, String(data.reason || '').slice(0, 100), user.name);
-      return reply({ ok: true });
+      const id = addExtra(kid, points, String(data.reason || '').slice(0, 100), user.name);
+      return reply({ ok: true, id });
+    }
+    if (data.action === 'undo') {
+      if (user.role !== 'teacher') return reply({ ok: false, error: 'teacher-only' });
+      return reply(removeExtra(kid, String(data.id || '')) ? { ok: true } : { ok: false, error: 'not-found' });
     }
     if (data.action === 'save') {
       if (user.role !== 'parent') return reply({ ok: false, error: 'view-only' });
@@ -232,7 +236,7 @@ function loadAllExtras() {
     const points = Number(r[4]);
     if (!r[1] || !r[2] || !points) return;
     const key = r[1] + '/' + r[2];
-    (out[key] = out[key] || []).push({ at: r[0], points, reason: r[5], by: r[6] });
+    (out[key] = out[key] || []).push({ at: r[0], points, reason: r[5], by: r[6], id: r[7] || '' });
   });
   return out;
 }
@@ -243,7 +247,30 @@ function addExtra(kid, points, reason, teacher) {
   const now = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm');
   // A reason starting with = + - @ would run as a formula, so keep it as text.
   const safeReason = /^[=+\-@]/.test(reason) ? "'" + reason : reason;
-  sheet.appendRow([now, kid.family, kid.id, kid.name.ar, points, safeReason, teacher]);
+  const id = Utilities.getUuid();
+  sheet.appendRow([now, kid.family, kid.id, kid.name.ar, points, safeReason, teacher, id]);
+  return id;
+}
+
+/** Undo: deletes the teacher-points row with this id, only for this child. */
+function removeExtra(kid, id) {
+  if (!id) return false;
+  const sheet = teacherTab();
+  if (!sheet) return false;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const rows = sheet.getDataRange().getDisplayValues();
+    for (let i = rows.length - 1; i >= 1; i -= 1) {
+      if (rows[i][7] === id && rows[i][1] === kid.family && rows[i][2] === kid.id) {
+        sheet.deleteRow(i + 1);
+        return true;
+      }
+    }
+    return false;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Updates the child's row for that day, or adds one. */
