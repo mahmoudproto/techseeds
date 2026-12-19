@@ -500,7 +500,7 @@ function AdjustForm({
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const value = Number(digitsFrom(amount));
-  const valid = Number.isInteger(value) && value > 0 && value <= 100;
+  const valid = Number.isInteger(value) && value > 0 && value <= 500;
 
   async function save(sign: 1 | -1) {
     if (!valid || busy) return;

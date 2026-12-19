@@ -73,7 +73,7 @@ function doPost(e) {
     if (data.action === 'adjust') {
       if (user.role !== 'teacher') return reply({ ok: false, error: 'teacher-only' });
       const points = Number(data.points);
-      if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 100) return reply({ ok: false, error: 'points' });
+      if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 500) return reply({ ok: false, error: 'points' });
       const id = addExtra(kid, points, String(data.reason || '').slice(0, 100), user.name);
       return reply({ ok: true, id });
     }
