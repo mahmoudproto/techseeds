@@ -2,7 +2,12 @@
 
 The challenge page (`/challenge`, `/en/challenge`) keeps families and their daily marks in two Google Sheets in the academy's Drive:
 
-- **Accounts:** "Tech Seeds – تحدي الشاشات – الحسابات". One row per child. Columns: family id, parent name, phone, login code, child id, child name (Arabic), child name (English), notes. Every row with the same phone and code is one family.
+- **Accounts:** "Tech Seeds – تحدي الشاشات – الحسابات". One row per login, with these columns:
+  A رقم العائلة (family id) · B الاسم (whose login) · C الموبايل أو اسم الدخول (parent's phone, or a username like MoazGD) · D كود الدخول (code) · E رقم الطفل (child id) · F اسم الطفل · G اسم الطفل بالإنجليزي · H ملاحظات · I الدور (role).
+  - **ولي أمر (parent):** one row per child, same family id, phone and code on each. Can tick and change. An empty role also means parent.
+  - **طفل (child):** one row: family id and child id the same as on the parent's row, username in C, code in D. Sees only their own points.
+  - **مدرس (teacher):** one row: name, username, code, role. Leave family and child empty. Sees every child, view only.
+  The script refuses saves from child and teacher logins. Usernames and codes ignore spaces and capitals, so moazgd matches MoazGD.
 - **Records:** "Tech Seeds – تحدي الشاشات – السجلات". One row per child per day, written by the site. The three rule columns hold التزم or ما التزمش, and the last column adds up the day's points by itself.
 
 Until the steps below are done, the page uses its built-in test accounts and keeps marks in the browser only.
@@ -21,7 +26,9 @@ Until the steps below are done, the page uses its built-in test accounts and kee
 
 ## Adding a family
 
-Add one row per child in the accounts sheet: same family id, phone and code on each row, a short child id (K1, K2…), and the child's name. Format the phone and code columns as plain text so leading zeros stay.
+Add one parent row per child, then one child row per child (role طفل), and one teacher row (role مدرس). Format columns C and D as plain text so leading zeros stay.
+
+Note: the page's login box still takes a phone number and digits only. Child and teacher logins, and codes with letters, work once the page is updated to match.
 
 ## After changing the script
 

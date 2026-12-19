@@ -5,8 +5,12 @@
  * ("Tech Seeds – تحدي الشاشات – الحسابات"), then deploy it as a web app.
  * Steps: docs/challenge-sheet-setup.md
  *
- * Accounts sheet, first tab, one row per child:
- *   رقم العائلة · اسم ولي الأمر · الموبايل · كود الدخول · رقم الطفل · اسم الطفل · اسم الطفل بالإنجليزي · ملاحظات
+ * Accounts sheet, first tab, one row per login (a parent has one row per child):
+ *   A رقم العائلة · B الاسم · C الموبايل أو اسم الدخول · D كود الدخول · E رقم الطفل
+ *   F اسم الطفل · G اسم الطفل بالإنجليزي · H ملاحظات · I الدور
+ * الدور (role): ولي أمر (parent, can tick and change; empty also means parent),
+ *               طفل (child, sees only his own points), مدرس (teacher, sees every child).
+ * Children and teachers are view only: the script refuses their saves.
  * Records sheet, first tab, one row per child per day:
  *   آخر تعديل · رقم العائلة · رقم الطفل · اسم الطفل · اليوم · قفل 10:30 · ألعاب ساعة · سوشيال ½ ساعة · نقاط اليوم (formula)
  */
@@ -26,20 +30,26 @@ function doPost(e) {
     const data = JSON.parse(e.postData.contents);
     if (SECRET && data.secret !== SECRET) return reply({ ok: false, error: 'secret' });
 
-    const family = findFamily(String(data.phone || ''), String(data.code || ''));
-    if (!family) return reply({ ok: false, error: 'login' });
+    const user = findLogin(data.login || data.phone || '', data.code || '');
+    if (!user) return reply({ ok: false, error: 'login' });
 
     if (data.action === 'login') {
-      return reply({ ok: true, family: { id: family.id, kids: family.kids } });
+      return reply({
+        ok: true,
+        role: user.role,
+        canEdit: user.role === 'parent',
+        family: { id: user.familyId, kids: user.kids },
+      });
     }
 
-    const kid = family.kids.find((k) => k.id === data.kid);
+    const kid = findKid(user, String(data.kid || ''), String(data.family || ''));
     if (!kid) return reply({ ok: false, error: 'kid' });
 
-    if (data.action === 'load') return reply({ ok: true, log: loadLog(family.id, kid.id) });
+    if (data.action === 'load') return reply({ ok: true, log: loadLog(kid.family, kid.id) });
     if (data.action === 'save') {
+      if (user.role !== 'parent') return reply({ ok: false, error: 'view-only' });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.date))) return reply({ ok: false, error: 'date' });
-      saveDay(family.id, kid, String(data.date), data.day || {});
+      saveDay(kid, String(data.date), data.day || {});
       return reply({ ok: true });
     }
     return reply({ ok: false, error: 'action' });
@@ -48,25 +58,67 @@ function doPost(e) {
   }
 }
 
-function digits(value) {
-  return String(value).replace(/\D/g, '');
+/** Spaces removed, Arabic digits made plain, letters in capitals, so "moazgd" matches "MoazGD". */
+function norm(value) {
+  return String(value)
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/\s+/g, '')
+    .toUpperCase();
 }
 
-/** Every row with this phone and code belongs to one family; each row is one child. */
-function findFamily(phone, code) {
-  phone = digits(phone);
-  code = digits(code);
-  if (!phone || !code) return null;
-  const rows = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getDisplayValues().slice(1);
-  const mine = rows.filter((r) => digits(r[2]) === phone && digits(r[3]) === code && r[0] && r[4]);
-  if (!mine.length) return null;
+function roleOf(cell) {
+  const r = String(cell).trim().toLowerCase();
+  if (r === 'طفل' || r === 'child' || r === 'student') return 'child';
+  if (r === 'مدرس' || r === 'teacher') return 'teacher';
+  return 'parent';
+}
+
+function accountRows() {
+  return SpreadsheetApp.getActiveSpreadsheet().getSheets()[0].getDataRange().getDisplayValues().slice(1);
+}
+
+function kidOf(r) {
   return {
-    id: String(mine[0][0]).trim(),
-    kids: mine.map((r) => ({
-      id: String(r[4]).trim(),
-      name: { ar: String(r[5]).trim(), en: String(r[6]).trim() || String(r[5]).trim() },
-    })),
+    id: String(r[4]).trim(),
+    family: String(r[0]).trim(),
+    name: { ar: String(r[5]).trim(), en: String(r[6]).trim() || String(r[5]).trim() },
   };
+}
+
+/**
+ * Parent: every parent row with this phone and code (one per child).
+ * Child: the one row with this username and code.
+ * Teacher: every child listed under a parent, in all families.
+ */
+function findLogin(login, code) {
+  login = norm(login);
+  code = norm(code);
+  if (!login || !code) return null;
+  const rows = accountRows();
+  const mine = rows.filter((r) => norm(r[2]) === login && norm(r[3]) === code);
+  if (!mine.length) return null;
+  const role = roleOf(mine[0][8]);
+
+  if (role === 'teacher') {
+    const seen = {};
+    const kids = rows
+      .filter((r) => roleOf(r[8]) === 'parent' && r[0] && r[4])
+      .map(kidOf)
+      .filter((k) => !seen[k.family + '/' + k.id] && (seen[k.family + '/' + k.id] = true));
+    return { role, familyId: 'all', kids };
+  }
+
+  const rowsForRole = mine.filter((r) => roleOf(r[8]) === role && r[0] && r[4]);
+  if (!rowsForRole.length) return null;
+  const kids = role === 'child' ? [kidOf(rowsForRole[0])] : rowsForRole.map(kidOf);
+  return { role, familyId: kids[0].family, kids };
+}
+
+/** The child must be one this login may see. A teacher passes the family too. */
+function findKid(user, kidId, familyId) {
+  const matches = user.kids.filter((k) => k.id === kidId && (!familyId || k.family === familyId));
+  return matches.length === 1 ? matches[0] : null;
 }
 
 function records() {
@@ -101,7 +153,8 @@ function loadLog(familyId, kidId) {
 }
 
 /** Updates the child's row for that day, or adds one. */
-function saveDay(familyId, kid, date, day) {
+function saveDay(kid, date, day) {
+  const familyId = kid.family;
   const sheet = records();
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
