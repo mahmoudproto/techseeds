@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 /** Cards that fade and slide in the first time they scroll into view. */
 const SELECTOR = [
   '.trust__item', '.why__card', '.founder', '.role', '.track-card', '.project',
-  '.step', '.review', '.faq__item', '.level', '.ws-form', '.map', '.final', '.track-cta',
+  '.step', '.review', '.faq__item', '.level', '.ws-form', '.map', '.final', '.track-cta', '.promo',
 ].join(',');
 
 export default function Reveal() {

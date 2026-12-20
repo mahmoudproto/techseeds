@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/labels';
 import { SITE, whatsappLink, type Lang } from '@/lib/site-content';
+import LogoLink from './LogoLink';
 import { Logo } from './SiteHeader';
 import { FACEBOOK, FacebookIcon, INSTAGRAM, InstagramIcon } from './Social';
 
@@ -10,7 +11,9 @@ export default function SiteFooter({ lang }: { lang: Lang }) {
     <footer className="footer" id="contact">
       <div className="footer__inner">
         <span className="footer__brand">
-          <Logo boxed />
+          <LogoLink home={t.home}>
+            <Logo boxed />
+          </LogoLink>
           <span className="footer__slogan">{t.footer.slogan}</span>
         </span>
 

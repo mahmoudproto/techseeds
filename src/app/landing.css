@@ -3052,3 +3052,60 @@ html[dir='ltr'] select.input {
     font-size: min(1em, 3.5vw);
   }
 }
+
+/* 8. How we start: a warm yellow band */
+.section--yellow {
+  background: #fff5d9;
+}
+
+/* 2. Trust strip: four equal columns (two on tablets), so the gaps between the points
+   are all the same and no column grows wider than the rest. */
+@media (min-width: 720px) {
+  .trust {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 28px;
+  }
+}
+
+@media (min-width: 960px) {
+  .trust {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-content: stretch;
+  }
+}
+
+/* The trust points and the challenge card slide in when the page opens, the same way the
+   cards further down slide in as you scroll (those further down still use the scroll version). */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+}
+
+.trust__item,
+.promo {
+  animation: rise-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.trust__item:nth-child(1) { animation-delay: 150ms; }
+.trust__item:nth-child(2) { animation-delay: 240ms; }
+.trust__item:nth-child(3) { animation-delay: 330ms; }
+.trust__item:nth-child(4) { animation-delay: 420ms; }
+.promo { animation-delay: 520ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trust__item,
+  .promo {
+    animation: none;
+  }
+}
+
+/* Inside our classes: photos only, with an even white border all round */
+.deck {
+  aspect-ratio: 1 / 0.96;
+}
+
+.deck__card {
+  padding: 12px;
+}

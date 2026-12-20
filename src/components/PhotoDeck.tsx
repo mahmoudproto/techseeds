@@ -118,7 +118,6 @@ export default function PhotoDeck({ photos, text, dir }: { photos: DeckPhoto[]; 
               style={style as React.CSSProperties}
             >
               <img src={p.src} alt={pos === 0 ? p.caption : ''} loading={pos <= 2 ? 'eager' : 'lazy'} width={900} height={900} />
-              <figcaption>{p.caption}</figcaption>
             </figure>
           );
         })}

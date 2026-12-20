@@ -6,6 +6,7 @@ import { CHALLENGE, WEEKS_BACK, type ChallengeAccount, type ChallengeKid, type C
 import {
   POINTS,
   RULE_IDS,
+  TEACHER_POINTS_MAX,
   addDays,
   dayOfMonth,
   dayState,
@@ -500,7 +501,7 @@ function AdjustForm({
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const value = Number(digitsFrom(amount));
-  const valid = Number.isInteger(value) && value > 0 && value <= 500;
+  const valid = Number.isInteger(value) && value > 0 && value <= TEACHER_POINTS_MAX;
 
   async function save(sign: 1 | -1) {
     if (!valid || busy) return;
@@ -536,7 +537,8 @@ function AdjustForm({
             type="text"
             inputMode="numeric"
             dir="ltr"
-            maxLength={3}
+            maxLength={String(TEACHER_POINTS_MAX).length}
+            placeholder={tt.adjustRange(TEACHER_POINTS_MAX)}
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
           />
@@ -653,7 +655,7 @@ function KidCard({
         <span className="ch-kid__saved">{t.saved(saved)}</span>
       </header>
 
-      <div className="ch-grid">
+      <div className={`ch-grid${account.role === 'teacher' ? ' ch-grid--nobox' : ''}`}>
         <span className="ch-grid__corner" aria-hidden="true" />
         {days.map((day, i) => {
           const state = dayState(day, today);
@@ -666,7 +668,8 @@ function KidCard({
           );
         })}
 
-        <MysteryBox t={t} revealed={revealed} total={score.total} />
+        {/* The teacher view leaves out the points box; parents and children still see it. */}
+        {account.role !== 'teacher' && <MysteryBox t={t} revealed={revealed} total={score.total} />}
 
         {RULE_IDS.map((rule) => {
           const r = t.rules[rule];

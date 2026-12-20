@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { TEACHER_POINTS_MAX } from '@/lib/challenge/points';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
   }
   if (action === 'adjust') {
     const points = Number(body.points);
-    if (!Number.isInteger(points) || points === 0 || Math.abs(points) > 500) return bad('points');
+    if (!Number.isInteger(points) || points === 0 || Math.abs(points) > TEACHER_POINTS_MAX) return bad('points');
     payload.points = points;
     payload.reason = String(body.reason ?? '')
       .replace(/[\u0000-\u001f\u007f]/g, ' ')

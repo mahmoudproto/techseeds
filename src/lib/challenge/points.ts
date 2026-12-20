@@ -188,6 +188,13 @@ export function currentStreak(log: ChildLog, today: string): number {
   return count;
 }
 
+/**
+ * The most points a teacher can add or take away in one go. The hint in the
+ * teacher's points box reads this number, so changing it here changes the hint too.
+ * (The sheet script has its own, higher limit of 500.)
+ */
+export const TEACHER_POINTS_MAX = 100;
+
 /** The most a child can earn in one week. */
 export const MAX_WEEK_POINTS = weekScore(
   weekDays('2026-01-02'),

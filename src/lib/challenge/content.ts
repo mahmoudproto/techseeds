@@ -111,6 +111,8 @@ export interface ChallengeText {
     retry: string;
     adjustTitle: string;
     adjustPoints: string;
+    /** The allowed range, shown inside the points box. */
+    adjustRange: (max: number) => string;
     adjustReason: string;
     add: string;
     subtract: string;
@@ -202,6 +204,7 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       retry: 'جرّب تاني',
       adjustTitle: 'نقاط من المدرس',
       adjustPoints: 'عدد النقاط',
+      adjustRange: (max) => `من 1 إلى ${max}`,
       adjustReason: 'السبب (اختياري)',
       add: 'إضافة',
       subtract: 'خصم',
@@ -296,6 +299,7 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       retry: 'Try again',
       adjustTitle: 'Points from the teacher',
       adjustPoints: 'Points',
+      adjustRange: (max) => `1 to ${max}`,
       adjustReason: 'Reason (optional)',
       add: 'Add',
       subtract: 'Take away',

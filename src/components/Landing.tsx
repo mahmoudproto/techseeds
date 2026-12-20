@@ -236,7 +236,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       </section>
 
       {/* 8. How we start */}
-      <section className="section section--blue" id="how">
+      <section className="section section--yellow" id="how">
         <div className="wrap">
           <div className="s-head s-head--center">
             <h2 className="h2">{t.how.title}</h2>

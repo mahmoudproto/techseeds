@@ -1353,3 +1353,45 @@
 [dir='rtl'] .ch-extra li {
   text-align: right;
 }
+
+/* Teacher view: no points box, so the week uses the full width. */
+.ch-grid--nobox {
+  grid-template-columns: minmax(52px, 84px) repeat(7, minmax(30px, 1fr));
+}
+
+@media (max-width: 420px) {
+  .ch-grid--nobox {
+    grid-template-columns: minmax(40px, 56px) repeat(7, minmax(26px, 1fr));
+  }
+}
+
+/* The +3 and ? tags and the box's ?: the mark sits in the exact middle of its shape. */
+.ch-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  min-width: 22px;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+.ch-box__q {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+}
+
+@media (max-width: 420px) {
+  .ch-tag {
+    height: 16px;
+    min-width: 18px;
+  }
+}
+
+/* The class list keeps the same rounded corners as every other card: open rows and
+   their blue background are cut to the card's curve instead of poking out square. */
+.ch-class {
+  overflow: clip;
+}
