@@ -75,16 +75,18 @@ export const MEDIA = {
       alt: { ar: 'لابتوب عليه كود وشاشتين حواليه في رسم ثلاثي الأبعاد', en: 'A 3D laptop showing code, connected to two screens' },
     },
     gamedev: {
-      src: local('track-gamedev-v2'),
-      alt: { ar: 'شاشة لعبة فضاء يخرج منها صاروخ نحو كويكب', en: 'A rocket flying out of a space-game screen towards an asteroid' },
+      // Made in Figma's image maker (Dec 2026), after our own space shooter game.
+      src: local('track-gamedev-v3'),
+      alt: { ar: 'شاشة لعبة فضاء فيها سفينة داخل درع أخضر بتضرب الكويكبات، وحواليها يد تحكم وعملة نجمة', en: 'A space-shooter game on screen: a ship inside a green shield firing at asteroids, with a controller and a star coin around it' },
     },
     ai: {
       src: local('track-ai-v4'),
       alt: { ar: 'روبوت يمسك عقل مضيء وحواليه روبوتات وشاشات ذكاء اصطناعي', en: 'A robot holding a glowing brain, surrounded by smaller robots and AI screens' },
     },
     cyber: {
-      src: local('track-cyber-v2'),
-      alt: { ar: 'درع أمان عليه قفل', en: 'A security shield with a padlock' },
+      // Made in Figma's image maker (Dec 2026), in the same 3D style as the AI and programming pictures.
+      src: local('track-cyber-v3'),
+      alt: { ar: 'درع أمان عليه قفل مضيء، وروبوت صغير بعدسة مكبرة، وشاشات دخول وشبكة وبصمة', en: 'A glowing padlock shield, a small robot with a magnifying glass, and screens for a login, a network and a fingerprint' },
     },
   },
   // Real photos of hands and objects for the track page cards (no particular child).
