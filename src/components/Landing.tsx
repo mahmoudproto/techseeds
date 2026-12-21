@@ -93,7 +93,7 @@ export default function Landing({ lang }: { lang: Lang }) {
                 ),
               )}
             </h1>
-            <p className="hero__lead">{t.hero.lead}</p>
+            <FirstThenMore text={t.hero.lead} lang={lang} className="hero__lead" />
             <div className="hero__cta-row">
               <Link className="btn btn--big" href={lang === 'en' ? '/en/test' : '/test'}>
                 <span>{t.hero.cta}</span>
@@ -242,7 +242,7 @@ export default function Landing({ lang }: { lang: Lang }) {
                 <blockquote>{r.text}</blockquote>
                 <figcaption>
                   <strong>{r.name}</strong>
-                  {!r.name.startsWith('ولي') && <span>{SITE.ar.reviews.parent}</span>}
+                  {!r.name.startsWith('ولي') && <span>{r.female ? SITE.ar.reviews.parentFemale : SITE.ar.reviews.parent}</span>}
                 </figcaption>
               </figure>
             ))}

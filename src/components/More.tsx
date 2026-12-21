@@ -33,7 +33,7 @@ const groups = new Map<string, () => void>();
  * the bottom of the screen, or a section above it just folded), scroll it gently so its
  * top shows just under the sticky header. Nothing moves if it's already in view.
  */
-export function revealAfterOpen(item: Element | null) {
+export function revealAfterOpen(item: Element | null, wait = 450) {
   if (!item) return;
   window.setTimeout(() => {
     const rect = item.getBoundingClientRect();
@@ -45,12 +45,12 @@ export function revealAfterOpen(item: Element | null) {
     if (rect.top >= top && rect.top < window.innerHeight * 0.4) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top: window.scrollY + rect.top - top, behavior: reduce ? 'auto' : 'smooth' });
-  }, 450);
+  }, wait);
 }
 
 /** The card or block a "Read more" belongs to, for scrolling it into view. */
 function itemOf(anchor: HTMLElement | null): Element | null {
-  return anchor?.closest('[data-more-item], .track-card, .why__card, .role, .founder, .s-head, .level, .skill, .jlevel') ?? anchor;
+  return anchor?.closest('[data-more-item], .track-card, .why__card, .role, .founder, .s-head, .hero__copy, .step, .level, .skill, .jlevel') ?? anchor;
 }
 
 export function MoreGroup({ children }: { children: ReactNode }) {
@@ -78,7 +78,11 @@ export function MoreGroup({ children }: { children: ReactNode }) {
       close();
     });
     setOpen(true);
-    revealAfterOpen(itemOf(anchor));
+    // Bring the start of what opened into view: its first folded part (so a section
+    // whose button sits at the end, like the steps, lands on the first step, not the last).
+    const first = document.querySelector(`[data-more="${id}"]`) as HTMLElement | null;
+    const item = itemOf(first ?? anchor);
+    revealAfterOpen(item, item?.hasAttribute('data-more-item') ? 750 : 450);
   }
 
   return <GroupContext.Provider value={{ open, id, toggle }}>{children}</GroupContext.Provider>;

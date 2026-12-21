@@ -37,7 +37,7 @@ export interface SiteContent {
   workshop: Head & { text: string; fold: { meetTitle: string; meetText: string; bookTitle: string; bookText: string; more: string; less: string }; points: { title: string; text: string }[]; place: string; address: string; mapTitle: string; mapOpen: string };
   projects: Head & { text: string; note: string; items: { track: string; title: string; text: string; tint: Tinted['tint']; img?: ProjectShot }[] };
   classes: Head & { sub: string; hint: string; prev: string; next: string; photo: string; of: string };
-  reviews: Head & { sub: string; hint: string; parent: string; items: { name: string; text: string }[] };
+  reviews: Head & { sub: string; hint: string; parent: string; parentFemale: string; items: { name: string; text: string; female?: boolean }[] };
   faq: Head & { items: { q: string; a: string }[] };
   final: { title: string; text: string; cta: string; whatsapp: string };
   next: { starts: string; seats: (n: number) => string; locale: string };
@@ -186,13 +186,14 @@ const ar: SiteContent = {
     sub: 'ثقتكم ودعمكم بتساعدنا نطوّر ونكمّل.',
     hint: 'اسحب لقراءة المزيد',
     parent: 'ولي أمر',
+    parentFemale: 'ولية أمر',
     items: [
-      { name: 'منة الله كمال', text: 'تجربة أكثر من رائعة! ابني كان مبسوط جدًا بالكورس وعمل لعبة حلوة أوي، وعلى طول حسيت بالاختلاف في شخصيته وتقديره للوقت والإنتاج. لقيته من نفسه عمل ليمت للفيس بوك والتيك توك، وبقى يقضي وقت أكتر ينجز التاسكات، وبقى بيساعدنا في البيت أكتر وقلّت عصبيته كتير.' },
-      { name: 'ابتهال مصطفى', text: 'الكورس غيّر تمامًا نظرة ابني للبرمجة! مكنش عنده أي شغف بيها قبل كده، لكن دلوقتي بقى مهتم جدًا ومستني يروح كل سيشن. كمان بقى بيقضي وقت أقل بكتير على الموبايل. وفريق الأكاديمية محترم جدًا ومتعاون ومهتم بكل التفاصيل.' },
-      { name: 'ندى عماد', text: 'الصراحة التعامل مع الأطفال ممتاز والمحتوى مناسب جدًا لسن الأطفال.' },
+      { name: 'منة الله كمال', female: true, text: 'تجربة أكثر من رائعة! ابني كان مبسوط جدًا بالكورس وعمل لعبة حلوة أوي، وعلى طول حسيت بالاختلاف في شخصيته وتقديره للوقت والإنتاج. لقيته من نفسه عمل ليمت للفيس بوك والتيك توك، وبقى يقضي وقت أكتر ينجز التاسكات، وبقى بيساعدنا في البيت أكتر وقلّت عصبيته كتير.' },
+      { name: 'ابتهال مصطفى', female: true, text: 'الكورس غيّر تمامًا نظرة ابني للبرمجة! مكنش عنده أي شغف بيها قبل كده، لكن دلوقتي بقى مهتم جدًا ومستني يروح كل سيشن. كمان بقى بيقضي وقت أقل بكتير على الموبايل. وفريق الأكاديمية محترم جدًا ومتعاون ومهتم بكل التفاصيل.' },
+      { name: 'ندى عماد', female: true, text: 'الصراحة التعامل مع الأطفال ممتاز والمحتوى مناسب جدًا لسن الأطفال.' },
       { name: 'وائل', text: 'تجربة فوق الممتازة، ومبسوط جدًا إن ابني بقى يعرف المعلومات دي، وأثّرت في تركيزه ومذاكرته وتفاعله معانا في البيت.' },
       { name: 'حسام', text: 'هو مبسوط جدًا وعنده إقبال على الكورس وبيكون سعيد وهو رايح. شكر خاص للمهندسة على بساطتها في التعامل وتحبيب ابني في الكورس، وإزاي اتعاملت مع سن صغير وبسّطتله ووصّلتله المعلومة.' },
-      { name: 'منى', text: 'مبسوط جدًا جدًا وبيفهم طبعًا، وجاي متحمس عايز يعمل التاسك. هو ما شاء الله بيحب الكمبيوتر والتكنولوجيا الحديثة جدًا.' },
+      { name: 'منى', female: true, text: 'مبسوط جدًا جدًا وبيفهم طبعًا، وجاي متحمس عايز يعمل التاسك. هو ما شاء الله بيحب الكمبيوتر والتكنولوجيا الحديثة جدًا.' },
     ],
   },
   faq: {
@@ -412,6 +413,7 @@ const en: SiteContent = {
     sub: 'Reviews are in Arabic, as the parents wrote them.',
     hint: 'Swipe to read more',
     parent: 'Parent',
+    parentFemale: 'Parent',
     items: [],
   },
   faq: {

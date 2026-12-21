@@ -3379,3 +3379,23 @@ html[dir='ltr'] select.input {
     animation: none;
   }
 }
+
+/* Sunday card: a slower, softer unfold, so it reads as opening rather than jumping */
+.wcard .more {
+  transition:
+    grid-template-rows 0.7s cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 0.45s ease;
+}
+
+.wcard .more--open {
+  transition:
+    grid-template-rows 0.7s cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 0.5s ease 0.2s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wcard .more,
+  .wcard .more--open {
+    transition: none;
+  }
+}
