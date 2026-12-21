@@ -1461,3 +1461,64 @@
     text-align: center;
   }
 }
+
+/* ---------- Visitors without an account: what the challenge is, and a sample week ---------- */
+.ch-about {
+  margin: 6px 0 22px;
+}
+
+.ch-about__jump {
+  display: inline-block;
+  margin-bottom: 14px;
+}
+
+.ch-about__title {
+  margin: 0 0 8px;
+  color: var(--navy);
+  font-size: 1.2rem;
+}
+
+.ch-about__points {
+  margin: 0 0 18px;
+  padding-inline-start: 20px;
+  color: var(--body);
+  line-height: 1.7;
+}
+
+.ch-about__points li + li {
+  margin-top: 4px;
+}
+
+.ch-sample {
+  margin: 0;
+}
+
+.ch-sample__label {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 3px 12px;
+  border-radius: var(--r-pill);
+  background: var(--yellow-tint);
+  color: #7a5600;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ch-sample__view {
+  pointer-events: none;
+  user-select: none;
+}
+
+.ch-sample__view .ch-kid {
+  margin-bottom: 0;
+}
+
+.ch-about__accounts {
+  margin: 14px 0 0;
+  color: var(--body);
+  font-size: 14px;
+}
+
+#ch-login {
+  scroll-margin-top: 100px;
+}

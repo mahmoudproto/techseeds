@@ -98,7 +98,10 @@ export default function ChallengeApp({ lang }: { lang: Lang }) {
       ) : account ? (
         <Dashboard t={t} lang={lang} account={account} today={today} onSignOut={signOut} />
       ) : (
-        <Login t={t} onSignIn={signIn} />
+        <>
+          <About t={t} lang={lang} today={today} />
+          <Login t={t} onSignIn={signIn} />
+        </>
       )}
     </div>
   );
@@ -132,7 +135,7 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
   }
 
   return (
-    <form className="card ch-login" onSubmit={submit} noValidate>
+    <form className="card ch-login" id="ch-login" onSubmit={submit} noValidate>
       <h2 className="ch-login__title">{t.login.title}</h2>
       <p className="ch-login__text">{t.login.text}</p>
       <label className="ch-field">
@@ -588,6 +591,7 @@ function KidCard({
   kid,
   days,
   today,
+  sample,
 }: {
   t: ChallengeText;
   lang: Lang;
@@ -595,6 +599,8 @@ function KidCard({
   kid: ChallengeKid;
   days: string[];
   today: string;
+  /** A made-up week shown to visitors: read only, nothing loaded or kept on the device. */
+  sample?: ChildLog;
 }) {
   // A teacher sees children from many families, so each child's copy is kept under its own family.
   const storeId = kid.family ?? account.id;
@@ -602,8 +608,8 @@ function KidCard({
   // what the parent changed on this device and has not saved yet. A tap only changes
   // `pending`; reading the sheet only changes `saved`. So a slow or repeated read of the
   // sheet can never undo a tap: that was the bug where ticks jumped back to empty.
-  const [savedLog, setSavedLog] = useState<ChildLog>(() => loadLog(storeId, kid.id));
-  const [pending, setPending] = useState<ChildLog>(() => loadPending(storeId, kid.id));
+  const [savedLog, setSavedLog] = useState<ChildLog>(() => sample ?? loadLog(storeId, kid.id));
+  const [pending, setPending] = useState<ChildLog>(() => (sample ? {} : loadPending(storeId, kid.id)));
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const [extra, setExtra] = useState<TeacherPoints[]>([]);
   const fromSheet = account.source === 'sheet';
@@ -958,4 +964,36 @@ function sameDay(a: ChildLog[string] | undefined, b: ChildLog[string] | undefine
   const x = a ?? {};
   const y = b ?? {};
   return RULE_IDS.every((rule) => x[rule] === y[rule]);
+}
+
+/**
+ * For visitors who are not signed in: a few plain lines on how the challenge works and a
+ * sample of last week's tracker with a made-up child. Nothing here is a real family.
+ */
+function About({ t, lang, today }: { t: ChallengeText; lang: Lang; today: string }) {
+  const days = weekDays(addDays(weekStart(today), -7));
+  const all: ChildLog[string] = { bedtime: 'met', games: 'met', social: 'met' };
+  const pattern: ChildLog[string][] = [all, all, all, { bedtime: 'met', games: 'missed', social: 'met' }, all, all, all];
+  const sample: ChildLog = Object.fromEntries(days.map((d, i) => [d, pattern[i]]));
+  const account: ChallengeAccount = { id: 'sample', phone: '', code: '', kids: [], role: 'child' };
+  const kid: ChallengeKid = { id: 'sample', name: { ar: t.about.sampleName, en: t.about.sampleName } };
+
+  return (
+    <section className="ch-about" aria-labelledby="ch-about-title">
+      <a className="ch-link ch-about__jump" href="#ch-login">{t.about.jump}</a>
+      <h2 className="ch-about__title" id="ch-about-title">{t.about.title}</h2>
+      <ul className="ch-about__points">
+        {t.about.points.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+      <figure className="ch-sample">
+        <figcaption className="ch-sample__label">{t.about.sampleLabel}</figcaption>
+        <div className="ch-sample__view" inert>
+          <KidCard t={t} lang={lang} account={account} kid={kid} days={days} today={today} sample={sample} />
+        </div>
+      </figure>
+      <p className="ch-about__accounts">{t.about.accounts}</p>
+    </section>
+  );
 }

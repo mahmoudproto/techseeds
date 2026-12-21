@@ -139,6 +139,15 @@ export interface ChallengeText {
     close: string;
   };
   howPoints: { title: string; lines: string[] };
+  /** For visitors who are not signed in: what the challenge is, and a sample week. */
+  about: {
+    jump: string;
+    title: string;
+    points: string[];
+    sampleLabel: string;
+    sampleName: string;
+    accounts: string;
+  };
 }
 
 const AR_DAYS = ['جمعة', 'سبت', 'أحد', 'اتنين', 'تلات', 'أربع', 'خميس'];
@@ -248,6 +257,19 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
         'لو الأسبوع كله كامل لحد الخميس، بيكسب مكافأة مفاجأة بتظهر لما الصندوق يتفتح.',
       ],
     },
+    about: {
+      jump: 'عندك حساب؟ سجّل دخول',
+      title: 'التحدي في دقيقة',
+      points: [
+        'كل يوم ولي الأمر بيعلّم على 3 قواعد: الشاشات مقفولة 10:30، ساعة ألعاب، ونص ساعة سوشيال ميديا.',
+        'كل قاعدة اتنفذت بنقطة، و3 أيام ورا بعض كاملين بـ 3 نقاط زيادة.',
+        'صندوق النقاط بيتفتح آخر الأسبوع، والنقاط بتتبدل بجوايز من الأكاديمية.',
+        'الطفل بيتابع نقاطه بحسابه، والمدرس بيشوف الفصل كله ويقدر يضيف نقاط على المجهود.',
+      ],
+      sampleLabel: 'مثال لأسبوع (مش حساب حقيقي)',
+      sampleName: 'طفلك',
+      accounts: 'الحسابات لأهالي طلاب تك سيدز. لو ابنك معانا ومعندكش حساب، كلمنا على واتساب.',
+    },
   },
   en: {
     title: 'Weekly screen challenge',
@@ -351,6 +373,19 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
         'Missing a day resets the streak to 0.',
         'A perfect week through Thursday earns a surprise bonus that shows when the box opens.',
       ],
+    },
+    about: {
+      jump: 'Have an account? Sign in',
+      title: 'The challenge in a minute',
+      points: [
+        'Every day the parent ticks 3 rules: screens off at 10:30, one hour of games, half an hour of social media.',
+        'Each rule kept is a point, and 3 full days in a row earn 3 extra points.',
+        'The points box opens at the end of the week, and points turn into prizes from the academy.',
+        'Children follow their points with their own login; the teacher sees the whole class and can add points for effort.',
+      ],
+      sampleLabel: 'A sample week (not a real account)',
+      sampleName: 'Your child',
+      accounts: 'Accounts are for families of TechSeeds students. If your child studies with us and you have no account, message us on WhatsApp.',
     },
   },
 };
