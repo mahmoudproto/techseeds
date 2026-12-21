@@ -56,6 +56,8 @@ export interface ChallengeText {
   previewSheet: string;
   /** Shown under a child's card when a change could not reach the sheet. */
   syncError: string;
+  /** Asked when a parent with unsaved ticks clicks a link to leave the page. */
+  leave: { title: string; text: string; failed: string; save: string; go: string; stay: string };
   /** The Save bar under each child's week (parents only). */
   save: {
     button: string;
@@ -75,6 +77,8 @@ export interface ChallengeText {
     text: string;
     phone: string;
     code: string;
+    showCode: string;
+    hideCode: string;
     submit: string;
     error: string;
     offline: string;
@@ -160,6 +164,14 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     preview: 'نسخة تجريبية: اللي بتسجّله بيتحفظ على الجهاز ده بس.',
     previewSheet: 'نسخة تجريبية: اللي بتسجّله بيتحفظ في شيت الأكاديمية.',
     syncError: 'آخر تعديل ما اتحفظش. اتأكد من النت ودوس تاني.',
+    leave: {
+      title: 'في تعديلات لسه ما اتحفظتش',
+      text: 'العلامات الجديدة لسه ما وصلتش للأكاديمية. لو خرجت من غير حفظ، هتفضل على الجهاز ده بس لحد ما تدوس حفظ.',
+      failed: 'ما قدرناش نحفظ دلوقتي. اتأكد من النت وجرّب تاني، أو اخرج وهتفضل العلامات على الجهاز ده.',
+      save: 'احفظ واخرج',
+      go: 'اخرج من غير حفظ',
+      stay: 'خليني هنا',
+    },
     save: {
       button: 'حفظ',
       saving: 'بنحفظ…',
@@ -182,6 +194,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       text: 'ولي الأمر يدخل برقم الموبايل، والطالب أو المدرس باسم الدخول، ومعاه الكود اللي الأكاديمية بعتته.',
       phone: 'رقم الموبايل أو اسم الدخول',
       code: 'كود الدخول',
+      showCode: 'إظهار الكود',
+      hideCode: 'إخفاء الكود',
       submit: 'دخول',
       error: 'البيانات أو الكود مش صحيح.',
       offline: 'مش قادرين نوصل دلوقتي. جرّب تاني بعد شوية.',
@@ -277,6 +291,14 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     preview: 'Preview: what you log is saved on this device only.',
     previewSheet: 'Preview: what you log is saved to the academy’s sheet.',
     syncError: 'Your last change wasn’t saved. Check your connection and tap again.',
+    leave: {
+      title: 'You have changes that aren’t saved',
+      text: 'Your new ticks haven’t reached the academy yet. If you leave without saving, they stay on this device only until you press Save.',
+      failed: 'We couldn’t save right now. Check your connection and try again, or leave and the ticks stay on this device.',
+      save: 'Save and leave',
+      go: 'Leave without saving',
+      stay: 'Stay here',
+    },
     save: {
       button: 'Save',
       saving: 'Saving…',
@@ -299,6 +321,8 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
       text: 'Parents sign in with their mobile number, students and teachers with their username, plus the code the academy sent.',
       phone: 'Mobile number or username',
       code: 'Login code',
+      showCode: 'Show code',
+      hideCode: 'Hide code',
       submit: 'Sign in',
       error: 'That login or code is not right.',
       offline: 'We can’t connect right now. Please try again in a moment.',

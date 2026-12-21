@@ -157,19 +157,14 @@ function Login({ t, onSignIn }: { t: ChallengeText; onSignIn: (a: ChallengeAccou
       </label>
       <label className="ch-field">
         <span>{t.login.code}</span>
-        <input
-          className="input"
-          type="text"
-          autoComplete="off"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          dir="ltr"
+        <CodeInput
           value={code}
-          onChange={(e) => {
-            setCode(e.target.value);
+          onChange={(value) => {
+            setCode(value);
             setError(null);
           }}
+          showLabel={t.login.showCode}
+          hideLabel={t.login.hideCode}
         />
       </label>
       {error && (
@@ -259,6 +254,7 @@ function Dashboard({
       </details>
 
       <PrizesDialog t={t} dialogRef={prizesRef} />
+      {canEdit(account) && <LeaveGuard t={t} />}
     </>
   );
 }
@@ -638,6 +634,7 @@ function KidCard({
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => {
+      if (LEAVING.now) return;
       event.preventDefault();
       event.returnValue = '';
     };
@@ -659,8 +656,9 @@ function KidCard({
     setSaveState('idle');
   }
 
-  async function save() {
-    if (!dirty || saveState === 'saving') return;
+  async function save(): Promise<boolean> {
+    if (!dirty) return true;
+    if (saveState === 'saving') return false;
     setSaveState('saving');
     let left = { ...pending };
     let base = { ...savedLog };
@@ -696,7 +694,23 @@ function KidCard({
     setPending(left);
     savePending(storeId, kid.id, left);
     setSaveState(Object.keys(left).length ? 'failed' : 'saved');
+    return Object.keys(left).length === 0;
   }
+
+  // While this child has unsaved ticks, the leave guard can save them before leaving.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    const id = `${storeId}:${kid.id}`;
+    if (!dirty || sample) {
+      UNSAVED.delete(id);
+      return;
+    }
+    UNSAVED.set(id, () => saveRef.current());
+    return () => {
+      UNSAVED.delete(id);
+    };
+  }, [dirty, sample, storeId, kid.id]);
 
   const revealed = isWeekRevealed(days, log, today);
   const score = weekScore(days, log);
@@ -796,18 +810,6 @@ function KidCard({
           {revealed ? t.box.total : t.box.soFar} <strong>{revealed ? score.total : score.rulePoints + score.streakBonus}</strong>
         </span>
       </p>
-      {extra.length > 0 && (
-        <div className="ch-extra">
-          <strong>{t.extra.title}</strong>
-          <ul>
-            {extra.map((e, i) => (
-              <li key={`${e.at}-${i}`} className={e.points > 0 ? 'ch-extra--plus' : 'ch-extra--minus'}>
-                {t.extra.line(e.points, e.reason, e.at)}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
       {editable && (
         <div className={`ch-save ch-save--${dirty && saveState !== 'saving' ? (saveState === 'failed' ? 'failed' : 'dirty') : saveState}`}>
           <p className="ch-save__note" role="status">
@@ -821,9 +823,21 @@ function KidCard({
                     ? t.save.saved
                     : t.save.clean}
           </p>
-          <button className="btn btn--small ch-save__btn" type="button" disabled={!dirty || saveState === 'saving'} onClick={save}>
+          <button className="btn btn--small ch-save__btn" type="button" disabled={!dirty || saveState === 'saving'} onClick={() => void save()}>
             {saveState === 'saving' ? t.save.saving : saveState === 'failed' ? t.save.retry : t.save.button}
           </button>
+        </div>
+      )}
+      {extra.length > 0 && (
+        <div className="ch-extra">
+          <strong>{t.extra.title}</strong>
+          <ul>
+            {extra.map((e, i) => (
+              <li key={`${e.at}-${i}`} className={e.points > 0 ? 'ch-extra--plus' : 'ch-extra--minus'}>
+                {t.extra.line(e.points, e.reason, e.at)}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </section>
@@ -995,5 +1009,160 @@ function About({ t, lang, today }: { t: ChallengeText; lang: Lang; today: string
       </figure>
       <p className="ch-about__accounts">{t.about.accounts}</p>
     </section>
+  );
+}
+
+/**
+ * The login code box: each letter shows for a second after it is typed, then turns into a
+ * dot, like a phone's password box. The real field keeps the real code (so typing, paste,
+ * backspace and phone keyboards all work as normal); its text is see-through and a row of
+ * dots is drawn exactly over it. The eye button shows or hides the whole code.
+ */
+function CodeInput({
+  value,
+  onChange,
+  showLabel,
+  hideLabel,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  showLabel: string;
+  hideLabel: string;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [shown, setShown] = useState(false);
+  const [reveal, setReveal] = useState(-1);
+  const [scroll, setScroll] = useState(0);
+
+  // The newly typed letter turns into a dot after one second.
+  useEffect(() => {
+    if (reveal < 0) return;
+    const timer = window.setTimeout(() => setReveal(-1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [reveal, value]);
+
+  function syncScroll() {
+    const el = inputRef.current;
+    if (el) setScroll(el.scrollLeft);
+  }
+
+  return (
+    <span className={`ch-code${shown ? ' ch-code--shown' : ''}`}>
+      <input
+        ref={inputRef}
+        className="input ch-code__input"
+        type="text"
+        autoComplete="off"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        dir="ltr"
+        value={value}
+        onChange={(e) => {
+          const next = e.target.value;
+          const caret = e.target.selectionStart ?? next.length;
+          // One letter typed: show that one. Paste or delete: show none.
+          setReveal(next.length === value.length + 1 && caret > 0 ? caret - 1 : -1);
+          onChange(next);
+          requestAnimationFrame(syncScroll);
+        }}
+        onScroll={syncScroll}
+        onSelect={syncScroll}
+      />
+      {!shown && (
+        <span className="ch-code__mask" aria-hidden="true">
+          <span style={{ transform: `translateX(${-scroll}px)` }}>
+            {Array.from(value).map((ch, i) => (
+              <span key={i} className={i === reveal ? 'ch-code__ch ch-code__ch--open' : 'ch-code__ch'}>
+                {i === reveal ? ch : '•'}
+              </span>
+            ))}
+          </span>
+        </span>
+      )}
+      <button
+        type="button"
+        className="ch-code__eye"
+        aria-label={shown ? hideLabel : showLabel}
+        aria-pressed={shown}
+        onClick={() => {
+          setShown((s) => !s);
+          inputRef.current?.focus();
+        }}
+      >
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+          <circle cx="12" cy="12" r="3" />
+          {shown && <path d="M4 4l16 16" />}
+        </svg>
+      </button>
+    </span>
+  );
+}
+
+/** Children whose ticks are not saved yet, each with a way to save them. */
+const UNSAVED = new Map<string, () => Promise<boolean>>();
+/** Set once the parent chose to leave, so the browser's own warning doesn't ask again. */
+const LEAVING = { now: false };
+
+/**
+ * When a parent with unsaved ticks clicks any link on the site (menu, logo, footer,
+ * language), this asks first: save and leave, leave without saving, or stay.
+ */
+function LeaveGuard({ t }: { t: ChallengeText }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [target, setTarget] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    function onClick(event: MouseEvent) {
+      if (!UNSAVED.size || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // new tab or window
+      const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+      const url = new URL(link.href, window.location.href);
+      const here = new URL(window.location.href);
+      if (url.origin === here.origin && url.pathname === here.pathname && url.hash) return; // a jump on this page
+      event.preventDefault();
+      event.stopPropagation();
+      setTarget(link.href);
+      setFailed(false);
+      dialogRef.current?.showModal();
+    }
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, []);
+
+  function leave() {
+    if (!target) return;
+    LEAVING.now = true;
+    window.location.assign(target);
+  }
+
+  async function saveAndLeave() {
+    setBusy(true);
+    const results = await Promise.all(Array.from(UNSAVED.values()).map((save) => save()));
+    setBusy(false);
+    if (results.every(Boolean)) leave();
+    else setFailed(true);
+  }
+
+  return (
+    <dialog ref={dialogRef} className="ch-leave" aria-labelledby="ch-leave-title">
+      <h2 id="ch-leave-title" className="ch-leave__title">{t.leave.title}</h2>
+      <p className="ch-leave__text">{failed ? t.leave.failed : t.leave.text}</p>
+      <div className="ch-leave__actions">
+        <button className="btn btn--small" type="button" disabled={busy} onClick={() => void saveAndLeave()}>
+          {busy ? t.save.saving : t.leave.save}
+        </button>
+        <button className="ch-link" type="button" disabled={busy} onClick={leave}>
+          {t.leave.go}
+        </button>
+        <button className="ch-link" type="button" disabled={busy} onClick={() => dialogRef.current?.close()}>
+          {t.leave.stay}
+        </button>
+      </div>
+    </dialog>
   );
 }

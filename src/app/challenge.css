@@ -1522,3 +1522,121 @@
 #ch-login {
   scroll-margin-top: 100px;
 }
+
+/* ---------- Login code: letters turn into dots after a second ---------- */
+.ch-code {
+  position: relative;
+  display: block;
+  font-weight: 400;
+}
+
+.ch-code__input {
+  /* Every letter and every dot takes the same width, so the dots sit exactly over the letters. */
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  letter-spacing: 0.08em;
+  padding-right: 52px;
+  color: transparent;
+  caret-color: var(--navy);
+}
+
+.ch-code--shown .ch-code__input {
+  color: var(--navy);
+}
+
+.ch-code__input::selection {
+  color: transparent;
+}
+
+.ch-code--shown .ch-code__input::selection {
+  color: inherit;
+}
+
+.ch-code__mask {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* Same left edge as the text inside the box: border 1.5px + padding 16px. */
+  left: 17.5px;
+  right: 52px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  color: var(--navy);
+  white-space: pre;
+}
+
+.ch-code__mask > span {
+  display: inline-flex;
+}
+
+.ch-code__ch {
+  display: inline-block;
+  width: calc(1ch + 0.08em);
+  text-align: center;
+  letter-spacing: 0;
+}
+
+.ch-code__ch--open {
+  font-weight: 700;
+}
+
+.ch-code__eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--body);
+  cursor: pointer;
+}
+
+.ch-code__eye:hover {
+  color: var(--navy);
+}
+
+.ch-code__eye:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+
+/* ---------- Asked before leaving with unsaved ticks ---------- */
+.ch-leave {
+  width: min(440px, calc(100vw - 32px));
+  padding: 24px 22px;
+  border: 0;
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  color: var(--navy);
+}
+
+.ch-leave::backdrop {
+  background: rgba(18, 46, 79, 0.45);
+}
+
+.ch-leave__title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.ch-leave__text {
+  margin: 0 0 18px;
+  color: var(--body);
+  line-height: 1.7;
+}
+
+.ch-leave__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
