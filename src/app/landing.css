@@ -3399,3 +3399,55 @@ html[dir='ltr'] select.input {
     transition: none;
   }
 }
+
+/* Hero (Dec 21): phones show the title, a Read more line, the picture, then the button.
+   Computers show the hero as before: full description, no Read more. The button row now
+   sits after the picture in the page, and the grid puts it back under the text on wide screens. */
+@media (max-width: 959px) {
+  .hero__more .more-btn {
+    margin-top: 6px;
+  }
+
+  .hero__lead {
+    margin-bottom: 4px;
+  }
+
+  .hero__cta-row {
+    margin-top: -24px;
+  }
+}
+
+@media (min-width: 960px) {
+  .hero {
+    grid-template-areas:
+      'copy visual'
+      'cta visual';
+    grid-template-rows: auto 1fr;
+    row-gap: 0;
+  }
+
+  .hero__copy {
+    grid-area: copy;
+    align-self: end;
+  }
+
+  .hero__visual {
+    grid-area: visual;
+    align-self: center;
+  }
+
+  .hero__cta-row {
+    grid-area: cta;
+    align-self: start;
+  }
+
+  .hero__more {
+    display: none;
+  }
+
+  .hero .more {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: none;
+  }
+}

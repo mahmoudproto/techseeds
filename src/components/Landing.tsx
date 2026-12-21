@@ -93,14 +93,15 @@ export default function Landing({ lang }: { lang: Lang }) {
                 ),
               )}
             </h1>
-            <FirstThenMore text={t.hero.lead} lang={lang} className="hero__lead" />
-            <div className="hero__cta-row">
-              <Link className="btn btn--big" href={lang === 'en' ? '/en/test' : '/test'}>
-                <span>{t.hero.cta}</span>
-                {arrow}
-              </Link>
-              <p className="hero__note">{t.hero.note}</p>
-            </div>
+            {/* Phones: the description folds under the title. Computers: always shown, no button. */}
+            <MoreGroup>
+              <MoreText openFrom={960}>
+                <p className="hero__lead">{t.hero.lead}</p>
+              </MoreText>
+              <span className="hero__more">
+                <MoreButton lang={lang} />
+              </span>
+            </MoreGroup>
           </div>
 
           <div className="hero__visual">
@@ -115,6 +116,13 @@ export default function Landing({ lang }: { lang: Lang }) {
               height={480}
               fetchPriority="high"
             />
+          </div>
+          <div className="hero__cta-row">
+            <Link className="btn btn--big" href={lang === 'en' ? '/en/test' : '/test'}>
+              <span>{t.hero.cta}</span>
+              {arrow}
+            </Link>
+            <p className="hero__note">{t.hero.note}</p>
           </div>
         </div>
 

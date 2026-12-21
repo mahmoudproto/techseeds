@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 
 /**
  * "Read more": longer descriptions stay folded until a visitor asks for them, so the
@@ -88,18 +88,36 @@ export function MoreGroup({ children }: { children: ReactNode }) {
   return <GroupContext.Provider value={{ open, id, toggle }}>{children}</GroupContext.Provider>;
 }
 
+/** True while the screen is at least `px` wide (false on the server and when not asked). */
+function useWide(px?: number): boolean {
+  return useSyncExternalStore(
+    (change) => {
+      if (!px) return () => {};
+      const query = window.matchMedia(`(min-width: ${px}px)`);
+      query.addEventListener('change', change);
+      return () => query.removeEventListener('change', change);
+    },
+    () => (px ? window.matchMedia(`(min-width: ${px}px)`).matches : false),
+    () => false,
+  );
+}
+
 export function MoreText({
   children,
   as = 'div',
   className,
+  openFrom,
 }: {
   children: ReactNode;
   as?: 'div' | 'span';
   className?: string;
+  /** Always open on screens at least this wide (the fold is for phones only). */
+  openFrom?: number;
 }) {
   const group = useContext(GroupContext);
+  const wide = useWide(openFrom);
   const Tag = as;
-  const open = group?.open ?? true;
+  const open = (group?.open ?? true) || wide;
   return (
     <Tag
       className={`more${open ? ' more--open' : ''}${className ? ` ${className}` : ''}`}
