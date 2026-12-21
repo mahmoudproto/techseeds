@@ -1817,3 +1817,69 @@ html[dir='rtl'] .footer__brand {
     display: block;
   }
 }
+
+/* "Read more": longer text folded until asked for (the text stays in the page). */
+.more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s var(--ease-out, ease), opacity 0.3s ease;
+}
+
+.more--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.more--instant {
+  transition: none;
+}
+
+.more__inner {
+  display: block;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: var(--green-dark);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.more-btn svg {
+  transition: transform 0.3s ease;
+}
+
+.more-btn--open svg {
+  transform: rotate(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .more-btn:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.more-btn:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more,
+  .more-btn svg {
+    transition: none;
+  }
+}

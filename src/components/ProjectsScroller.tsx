@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element */
 import { useEffect, useRef } from 'react';
+import { MoreText } from './More';
 
 export interface ScrollerItem {
   key: string;
@@ -246,7 +247,7 @@ export default function ProjectsScroller({ items, label }: { items: ScrollerItem
       </div>
       <span className="project__track">{p.track}</span>
       <h3 className="project__title">{p.title}</h3>
-      {p.text && <p className="project__text">{p.text}</p>}
+      {p.text && <MoreText><p className="project__text">{p.text}</p></MoreText>}
     </article>
   );
 

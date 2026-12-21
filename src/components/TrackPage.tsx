@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { WHATSAPP_NUMBER } from '@/lib/labels';
 import { MEDIA } from '@/lib/media';
+import { MoreButton, MoreGroup, MoreText } from './More';
 import { SITE, whatsappLink, type Lang } from '@/lib/site-content';
 import { AGE_BANDS, TRACKS, type Track } from '@/lib/tracks';
 import { Squiggle } from './Doodles';
@@ -95,6 +96,7 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
           <div className="s-head">
             <h2 className="h2">{track.short[lang]}</h2>
           </div>
+          <MoreGroup>
           <div className="levels">
             {AGE_BANDS.map((b) => {
               const level = track.levels[b.id];
@@ -102,7 +104,7 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
               return (
                 <article className="level" key={b.id}>
                   <span className="level__age">{b.label[lang]}</span>
-                  <p>{level.text[lang]}</p>
+                  <MoreText><p>{level.text[lang]}</p></MoreText>
                   <div>
                     <span className="level__label">{p.tools}</span>
                     <ul className="tags">
@@ -115,6 +117,8 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
               );
             })}
           </div>
+          <MoreButton lang={lang} />
+          </MoreGroup>
           {!track.levels.young && <p className="soon-note">{p.notTaught}</p>}
         </div>
       </section>
@@ -131,14 +135,17 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
           </div>
           <div>
             <h2 className="h2 h2--small">{p.skills}</h2>
-            <ul className="skills">
-              {p.skillItems.map((sk) => (
-                <li className="skill" key={sk.title}>
-                  <strong>{sk.title}</strong>
-                  <span>{sk.text}</span>
-                </li>
-              ))}
-            </ul>
+            <MoreGroup>
+              <ul className="skills">
+                {p.skillItems.map((sk) => (
+                  <li className="skill" key={sk.title}>
+                    <strong>{sk.title}</strong>
+                    <MoreText as="span">{sk.text}</MoreText>
+                  </li>
+                ))}
+              </ul>
+              <MoreButton lang={lang} />
+            </MoreGroup>
           </div>
         </div>
       </section>
@@ -149,6 +156,7 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
             <div className="s-head">
               <h2 className="h2" id="journey-title">{p.journey}</h2>
             </div>
+            <MoreGroup>
             {AGE_BANDS.flatMap((b) =>
               (track.journey[b.id] ?? []).map((j) => (
                 <div className="journey" key={`${b.id}-${j.heading.en}`}>
@@ -165,7 +173,7 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
                       <li className="jlevel" key={lv.title.en}>
                         <span className="jlevel__n">{p.level(i + 1)}</span>
                         <h4 className="jlevel__title">{lv.title[lang]}</h4>
-                        <p className="jlevel__text">{lv.text[lang]}</p>
+                        <MoreText><p className="jlevel__text">{lv.text[lang]}</p></MoreText>
                         <p className="jlevel__project">
                           <strong>{p.finalProject}</strong> {lv.project[lang]}
                         </p>
@@ -176,6 +184,8 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
                 </div>
               )),
             )}
+            <MoreButton lang={lang} />
+            </MoreGroup>
           </div>
         </section>
       )}
