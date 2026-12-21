@@ -56,6 +56,16 @@ export interface ChallengeText {
   previewSheet: string;
   /** Shown under a child's card when a change could not reach the sheet. */
   syncError: string;
+  /** The Save bar under each child's week (parents only). */
+  save: {
+    button: string;
+    saving: string;
+    saved: string;
+    dirty: string;
+    failed: string;
+    retry: string;
+    clean: string;
+  };
   viewOnly: string;
   streakChip: (days: number) => string;
   rules: Record<RuleId, { full: string; short: string; icon: ChallengeIconName }>;
@@ -141,6 +151,15 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     preview: 'نسخة تجريبية: اللي بتسجّله بيتحفظ على الجهاز ده بس.',
     previewSheet: 'نسخة تجريبية: اللي بتسجّله بيتحفظ في شيت الأكاديمية.',
     syncError: 'آخر تعديل ما اتحفظش. اتأكد من النت ودوس تاني.',
+    save: {
+      button: 'حفظ',
+      saving: 'بنحفظ…',
+      saved: 'اتحفظ ✓',
+      dirty: 'في تعديلات لسه ما اتحفظتش. دوس حفظ.',
+      failed: 'ما اتحفظش. اتأكد من النت ودوس حفظ تاني.',
+      retry: 'حفظ تاني',
+      clean: 'كل اللي متسجّل محفوظ.',
+    },
     viewOnly: 'عرض فقط: ولي الأمر هو اللي بيسجّل.',
     streakChip: (n) => (n === 0 ? 'السلسلة: 0' : `${n} ${n === 1 ? 'يوم' : n === 2 ? 'يومين' : n <= 10 ? 'أيام' : 'يوم'} ورا بعض`),
     rules: {
@@ -163,7 +182,7 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     thisWeek: 'الأسبوع ده',
     prevWeek: 'الأسبوع اللي فات',
     nextWeek: 'الأسبوع اللي بعده',
-    legend: { met: 'التزم', missed: 'ما التزمش', empty: 'لسه ما اتسجلش', tap: 'اضغط على الدايرة مرة لـ ✓، ومرتين لـ ✗، وتالت مرة تمسحها.' },
+    legend: { met: 'التزم', missed: 'ما التزمش', empty: 'لسه ما اتسجلش', tap: 'اضغط على الدايرة مرة لـ ✓، ومرتين لـ ✗، وتالت مرة تمسحها. وبعد ما تخلّص دوس حفظ.' },
     today: 'النهاردة',
     locked: 'لسه ما جاش',
     markLabel: (rule, day, mark) =>
@@ -236,6 +255,15 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     preview: 'Preview: what you log is saved on this device only.',
     previewSheet: 'Preview: what you log is saved to the academy’s sheet.',
     syncError: 'Your last change wasn’t saved. Check your connection and tap again.',
+    save: {
+      button: 'Save',
+      saving: 'Saving…',
+      saved: 'Saved ✓',
+      dirty: 'You have changes that aren’t saved yet. Press Save.',
+      failed: 'Not saved. Check your connection and press Save again.',
+      retry: 'Save again',
+      clean: 'Everything here is saved.',
+    },
     viewOnly: 'View only: the parent does the logging.',
     streakChip: (n) => (n === 0 ? 'Streak: 0' : `${n}-day streak`),
     rules: {
@@ -258,7 +286,7 @@ export const CHALLENGE: Record<Lang, ChallengeText> = {
     thisWeek: 'This week',
     prevWeek: 'Previous week',
     nextWeek: 'Next week',
-    legend: { met: 'Kept it', missed: 'Missed it', empty: 'Not logged yet', tap: 'Tap a circle once for ✓, twice for ✗, and a third time to clear it.' },
+    legend: { met: 'Kept it', missed: 'Missed it', empty: 'Not logged yet', tap: 'Tap a circle once for ✓, twice for ✗, and a third time to clear it. When you’re done, press Save.' },
     today: 'Today',
     locked: 'Not yet',
     markLabel: (rule, day, mark) =>

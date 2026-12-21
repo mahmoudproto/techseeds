@@ -25,7 +25,7 @@ import {
   type StreakDay,
 } from '@/lib/challenge/points';
 import ChallengeIcon from '@/components/challenge/ChallengeIcon';
-import { loadLog, loadSession, saveLog, saveSession } from '@/lib/challenge/store';
+import { loadLog, loadPending, loadSession, saveLog, savePending, saveSession } from '@/lib/challenge/store';
 import {
   kidKey,
   remoteAdjust,
@@ -598,42 +598,98 @@ function KidCard({
 }) {
   // A teacher sees children from many families, so each child's copy is kept under its own family.
   const storeId = kid.family ?? account.id;
-  const [log, setLog] = useState<ChildLog>(() => loadLog(storeId, kid.id));
-  const [syncFailed, setSyncFailed] = useState(false);
+  // Two layers: `saved` is what the sheet holds (the last copy read from it), `pending` is
+  // what the parent changed on this device and has not saved yet. A tap only changes
+  // `pending`; reading the sheet only changes `saved`. So a slow or repeated read of the
+  // sheet can never undo a tap: that was the bug where ticks jumped back to empty.
+  const [savedLog, setSavedLog] = useState<ChildLog>(() => loadLog(storeId, kid.id));
+  const [pending, setPending] = useState<ChildLog>(() => loadPending(storeId, kid.id));
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const [extra, setExtra] = useState<TeacherPoints[]>([]);
   const fromSheet = account.source === 'sheet';
   const editable = canEdit(account);
-  const credentials = { login: account.phone, code: account.code };
+  const dirty = Object.keys(pending).length > 0;
+  const log = mergeLog(savedLog, pending);
 
   useEffect(() => {
     // A sheet account shows the copy kept on this device first, then the sheet's.
+    // Keyed on the child's id, not the child object: the login is checked again when the
+    // page opens and brings fresh objects, which used to start a second read here.
     if (!fromSheet) return;
     let live = true;
-    remoteLoad({ login: account.phone, code: account.code }, kid).then((result) => {
+    remoteLoad({ login: account.phone, code: account.code }, { id: kid.id, family: kid.family } as ChallengeKid).then((result) => {
       if (!live || result.status !== 'ok') return;
-      setLog(result.data.log);
+      setSavedLog(result.data.log);
       setExtra(result.data.extra ?? []);
       saveLog(storeId, kid.id, result.data.log);
     });
     return () => {
       live = false;
     };
-  }, [fromSheet, storeId, account.phone, account.code, kid]);
+  }, [fromSheet, storeId, account.phone, account.code, kid.id, kid.family]);
+
+  // Leaving the page with unsaved ticks asks first.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
 
   function toggle(day: string, rule: RuleId) {
-    if (!editable) return;
+    if (!editable || saveState === 'saving') return;
     const entry = { ...(log[day] ?? {}) };
     const mark = nextMark(entry[rule]);
     if (mark) entry[rule] = mark;
     else delete entry[rule];
-    const next = { ...log };
-    if (Object.keys(entry).length) next[day] = entry;
-    else delete next[day];
-    setLog(next);
-    saveLog(storeId, kid.id, next);
-    if (fromSheet) {
-      remoteSave(credentials, kid, day, entry).then((result) => setSyncFailed(result.status !== 'ok'));
+    const next = { ...pending };
+    if (sameDay(entry, savedLog[day])) delete next[day];
+    else next[day] = entry; // an empty entry means "clear this day"
+    setPending(next);
+    savePending(storeId, kid.id, next);
+    setSaveState('idle');
+  }
+
+  async function save() {
+    if (!dirty || saveState === 'saving') return;
+    setSaveState('saving');
+    let left = { ...pending };
+    let base = { ...savedLog };
+
+    if (!fromSheet) {
+      base = mergeLog(base, left);
+      left = {};
+    } else {
+      const credentials = { login: account.phone, code: account.code };
+      // One day at a time, in order, so a later change can never land before an earlier one.
+      for (const day of Object.keys(left).sort()) {
+        const result = await remoteSave(credentials, kid, day, left[day]);
+        if (result.status !== 'ok') break;
+        base = mergeLog(base, { [day]: left[day] });
+        left = { ...left };
+        delete left[day];
+      }
+      // Read the sheet back and check every saved day really is there.
+      if (!Object.keys(left).length) {
+        const check = await remoteLoad(credentials, kid);
+        if (check.status === 'ok') {
+          for (const day of Object.keys(pending)) {
+            if (!sameDay(check.data.log[day], pending[day])) left[day] = pending[day];
+          }
+          base = check.data.log;
+          setExtra(check.data.extra ?? []);
+        }
+      }
     }
+
+    setSavedLog(base);
+    saveLog(storeId, kid.id, base);
+    setPending(left);
+    savePending(storeId, kid.id, left);
+    setSaveState(Object.keys(left).length ? 'failed' : 'saved');
   }
 
   const revealed = isWeekRevealed(days, log, today);
@@ -710,8 +766,9 @@ function KidCard({
                   <button
                     key={day}
                     type="button"
-                    className={`ch-cell${mark ? ` ch-cell--${mark}` : ''}${state === 'today' ? ' ch-cell--today' : ''}`}
+                    className={`ch-cell${mark ? ` ch-cell--${mark}` : ''}${state === 'today' ? ' ch-cell--today' : ''}${pending[day] && pending[day][rule] !== savedLog[day]?.[rule] ? ' ch-cell--unsaved' : ''}`}
                     aria-label={t.markLabel(r.full, dayName, mark ?? 'empty')}
+                    disabled={saveState === 'saving'}
                     onClick={() => toggle(day, rule)}
                   >
                     <span aria-hidden="true">{mark === 'met' ? '✓' : mark === 'missed' ? '✕' : ''}</span>
@@ -745,10 +802,23 @@ function KidCard({
           </ul>
         </div>
       )}
-      {syncFailed && (
-        <p className="ch-kid__sync" role="alert">
-          {t.syncError}
-        </p>
+      {editable && (
+        <div className={`ch-save ch-save--${dirty && saveState !== 'saving' ? (saveState === 'failed' ? 'failed' : 'dirty') : saveState}`}>
+          <p className="ch-save__note" role="status">
+            {saveState === 'saving'
+              ? t.save.saving
+              : saveState === 'failed'
+                ? t.save.failed
+                : dirty
+                  ? t.save.dirty
+                  : saveState === 'saved'
+                    ? t.save.saved
+                    : t.save.clean}
+          </p>
+          <button className="btn btn--small ch-save__btn" type="button" disabled={!dirty || saveState === 'saving'} onClick={save}>
+            {saveState === 'saving' ? t.save.saving : saveState === 'failed' ? t.save.retry : t.save.button}
+          </button>
+        </div>
       )}
     </section>
   );
@@ -871,4 +941,21 @@ function PrizesDialog({
       </div>
     </dialog>
   );
+}
+
+/** The sheet's copy with the unsaved changes on top. An empty day in `top` clears that day. */
+function mergeLog(base: ChildLog, top: ChildLog): ChildLog {
+  const out: ChildLog = { ...base };
+  for (const [day, entry] of Object.entries(top)) {
+    if (Object.keys(entry).length) out[day] = entry;
+    else delete out[day];
+  }
+  return out;
+}
+
+/** True when two days hold the same marks (a missing day counts as empty). */
+function sameDay(a: ChildLog[string] | undefined, b: ChildLog[string] | undefined): boolean {
+  const x = a ?? {};
+  const y = b ?? {};
+  return RULE_IDS.every((rule) => x[rule] === y[rule]);
 }
