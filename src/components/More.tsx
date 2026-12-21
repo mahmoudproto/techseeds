@@ -98,6 +98,29 @@ export function MoreText({
   );
 }
 
+/** A whole card that opens and closes its section when tapped, with the same arrow. */
+export function MoreToggle({ children, className }: { children: ReactNode; className?: string }) {
+  const group = useContext(GroupContext);
+  const ref = useRef<HTMLButtonElement>(null);
+  if (!group) return null;
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={`more-toggle${group.open ? ' more-toggle--open' : ''}${className ? ` ${className}` : ''}`}
+      aria-expanded={group.open}
+      onClick={() => group.toggle(ref.current)}
+    >
+      {children}
+      <span className="more-toggle__arrow" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </span>
+    </button>
+  );
+}
+
 export function MoreButton({ lang }: { lang: 'ar' | 'en' }) {
   const group = useContext(GroupContext);
   const ref = useRef<HTMLButtonElement>(null);

@@ -3109,3 +3109,173 @@ html[dir='ltr'] select.input {
 .deck__card {
   padding: 12px;
 }
+
+/* ---------- Batch 2 (Dec 21) ---------- */
+
+/* 1. Hero: the green shape and the button sit higher, clear of the band's bottom edge */
+.hero-band__green {
+  bottom: 28px;
+}
+
+.hero {
+  padding-bottom: 52px;
+}
+
+@media (min-width: 960px) {
+  .hero {
+    padding-bottom: 60px;
+  }
+}
+
+/* 3. Our story and aim: first sentence, then Read more */
+.founder__quote {
+  margin: 6px 0 0;
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* 4. Icon cards: the title sits beside its icon; the text opens under it */
+.icard__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.why__card .icard__head .tint,
+.why__card--guarantee .icard__head .tint {
+  margin-bottom: 0;
+  flex: none;
+}
+
+.icard__text {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+.why__card .more-btn,
+.role .more-btn,
+.track-card .more-btn {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 4px 0;
+}
+
+.why__card--guarantee {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.why__card--guarantee .icard__text {
+  color: #24452f;
+  font-size: 16px;
+}
+
+.role strong {
+  margin-top: 0;
+}
+
+.role p {
+  margin-top: 8px;
+}
+
+/* 5 and 7. Track cards: "Read more" under the name; the track button stays at the
+   bottom, so the four buttons line up even when one card is open */
+.track-card__more {
+  margin-top: auto;
+}
+
+/* 12. Sunday workshop: one tappable card when closed, the full section when open */
+.wfold {
+  width: 100%;
+  display: grid;
+  gap: 14px 28px;
+  padding: 22px 22px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+  color: var(--navy);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .wfold:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+}
+
+.wfold:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.wfold__side {
+  display: grid;
+  gap: 4px;
+}
+
+.wfold__side strong {
+  font-family: var(--font-head);
+  font-size: clamp(19px, 2.2vw, 24px);
+  font-weight: 700;
+}
+
+.wfold__side > span {
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.wfold__side--book strong {
+  color: var(--green-dark);
+}
+
+.more-toggle__arrow {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--green-tint);
+  color: var(--green-dark);
+  transition: transform 0.3s ease;
+}
+
+.more-toggle--open .more-toggle__arrow {
+  transform: rotate(180deg);
+}
+
+#workshop .more .workshop {
+  margin-top: 16px;
+}
+
+@media (min-width: 720px) {
+  .wfold {
+    grid-template-columns: 1fr 1fr;
+    padding: 26px 30px 14px;
+  }
+
+  .wfold__side--book {
+    text-align: end;
+  }
+}
+
+/* 11. FAQ: the answer that closes as another opens folds at once */
+.faq__item--instant .faq__panel {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wfold,
+  .more-toggle__arrow {
+    transition: none;
+  }
+}

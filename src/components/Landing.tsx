@@ -12,7 +12,7 @@ import { Sparkle, Squiggle } from './Doodles';
 import Faq from './Faq';
 import Icon from './LandingIcon';
 import ChallengeIcon from './challenge/ChallengeIcon';
-import { MoreButton, MoreGroup, MoreText } from './More';
+import { MoreButton, MoreGroup, MoreText, MoreToggle } from './More';
 import PhotoDeck from './PhotoDeck';
 import Reveal from './Reveal';
 import WorkshopForm from './WorkshopForm';
@@ -24,6 +24,25 @@ function Head({ title, text, center = false }: { title: string; text?: string; c
       <h2 className="h2">{title}</h2>
       {text && <p className="s-head__text">{text}</p>}
     </div>
+  );
+}
+
+/** A paragraph split after its first sentence: the first stays in view, the rest folds. */
+function splitFirst(text: string): [string, string] {
+  const m = text.match(/^(.+?[.؟?!])\s+(.+)$/s);
+  return m ? [m[1], m[2]] : [text, ''];
+}
+
+/** First sentence in view, the rest behind its own "Read more". */
+function FirstThenMore({ text, lang, className }: { text: string; lang: Lang; className?: string }) {
+  const [first, rest] = splitFirst(text);
+  if (!rest) return <p className={className}>{text}</p>;
+  return (
+    <MoreGroup>
+      <p className={className}>{first}</p>
+      <MoreText><p className={className}>{rest}</p></MoreText>
+      <MoreButton lang={lang} />
+    </MoreGroup>
   );
 }
 
@@ -134,17 +153,17 @@ export default function Landing({ lang }: { lang: Lang }) {
       {/* 3. Why us: message and photo side by side, then two points and the money-back guarantee as a wide green card */}
       <section className="section" id="why">
         <div className="wrap">
-          <MoreGroup>
           <div className="why">
             <div className="why__intro">
-              <Head title={t.why.title} text={t.why.text} />
-              <MoreText>
-                <figure className="founder">
-                  <figcaption className="founder__label">{t.why.founder.title}</figcaption>
-                  <blockquote>{t.why.founder.quote}</blockquote>
-                  {t.why.founder.name && <p className="founder__name">{t.why.founder.name}</p>}
-                </figure>
-              </MoreText>
+              <div className="s-head">
+                <h2 className="h2">{t.why.title}</h2>
+                <FirstThenMore text={t.why.text} lang={lang} className="s-head__text" />
+              </div>
+              <figure className="founder">
+                <figcaption className="founder__label">{t.why.founder.title}</figcaption>
+                <FirstThenMore text={t.why.founder.quote} lang={lang} className="founder__quote" />
+                {t.why.founder.name && <p className="founder__name">{t.why.founder.name}</p>}
+              </figure>
             </div>
             <div className="why__side">
               <span className="bg-shape bg-shape--blue why__blob" aria-hidden="true" />
@@ -154,16 +173,17 @@ export default function Landing({ lang }: { lang: Lang }) {
           <ul className="why__list">
             {t.why.items.map((w) => (
               <li className={`why__card${w.icon === 'guarantee' ? ' why__card--guarantee' : ''}`} key={w.title}>
-                <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
-                <span className="why__card-body">
-                  <strong>{w.title}</strong>
-                  <MoreText as="span">{w.text}</MoreText>
-                </span>
+                <MoreGroup>
+                  <span className="icard__head">
+                    <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
+                    <strong>{w.title}</strong>
+                  </span>
+                  <MoreText as="span" className="icard__text">{w.text}</MoreText>
+                  <MoreButton lang={lang} />
+                </MoreGroup>
               </li>
             ))}
           </ul>
-          <MoreButton lang={lang} />
-          </MoreGroup>
         </div>
       </section>
 
@@ -176,20 +196,22 @@ export default function Landing({ lang }: { lang: Lang }) {
           </div>
           <div>
             <Head title={t.team.title} text={t.team.text} />
-            <MoreGroup>
             <div className="roles">
               {t.team.roles.map((r, i) => (
                 <div className="role" key={r.title}>
-                  <span className={`role__badge role__badge--${i === 0 ? 'green' : 'yellow'}`} aria-hidden="true">
-                    <Icon name={i === 0 ? 'board' : 'hands'} color={i === 0 ? '#2fa84f' : '#d99a00'} />
-                  </span>
-                  <strong>{r.title}</strong>
-                  <MoreText><p>{r.text}</p></MoreText>
+                  <MoreGroup>
+                    <span className="icard__head">
+                      <span className={`role__badge role__badge--${i === 0 ? 'green' : 'yellow'}`} aria-hidden="true">
+                        <Icon name={i === 0 ? 'board' : 'hands'} color={i === 0 ? '#2fa84f' : '#d99a00'} />
+                      </span>
+                      <strong>{r.title}</strong>
+                    </span>
+                    <MoreText><p>{r.text}</p></MoreText>
+                    <MoreButton lang={lang} />
+                  </MoreGroup>
                 </div>
               ))}
             </div>
-            <MoreButton lang={lang} />
-            </MoreGroup>
           </div>
         </div>
       </section>
@@ -198,17 +220,11 @@ export default function Landing({ lang }: { lang: Lang }) {
       <section className="section" id="tracks">
         <div className="wrap">
           <Head title={t.tracks.title} text={t.tracks.text} center />
-          <MoreGroup>
-            <AgeTabs lang={lang} />
-            <div className="center"><MoreButton lang={lang} /></div>
-          </MoreGroup>
+          <AgeTabs lang={lang} />
 
           <div className="projects-block" id="projects">
             <Head title={t.projects.title} text={t.projects.text} center />
-            <MoreGroup>
-              <ProjectsScroller items={projectItems(lang)} label={t.projects.title} />
-              <div className="center"><MoreButton lang={lang} /></div>
-            </MoreGroup>
+            <ProjectsScroller items={projectItems(lang)} label={t.projects.title} />
             <p className="soon-note">{t.projects.note}</p>
           </div>
 
@@ -289,21 +305,30 @@ export default function Landing({ lang }: { lang: Lang }) {
       {/* 10. Parents' workshop booking */}
       <section className="section section--blue" id="workshop">
         <div className="wrap">
+          <MoreGroup>
+          <MoreToggle className="wfold">
+            <span className="wfold__side">
+              <strong>{t.workshop.fold.meetTitle}</strong>
+              <span>{t.workshop.fold.meetText}</span>
+            </span>
+            <span className="wfold__side wfold__side--book">
+              <strong>{t.workshop.fold.bookTitle}</strong>
+              <span>{t.workshop.fold.bookText}</span>
+            </span>
+          </MoreToggle>
+          <MoreText>
           <div className="workshop">
             <div className="workshop__copy">
               <h2 className="h2">{t.workshop.title}</h2>
               <p className="s-head__text">{t.workshop.text}</p>
-              <MoreGroup>
-                <ul className="workshop__points">
-                  {t.workshop.points.map((point) => (
-                    <li key={point.title}>
-                      <strong>{point.title}</strong>
-                      <MoreText as="span">{point.text}</MoreText>
-                    </li>
-                  ))}
-                </ul>
-                <MoreButton lang={lang} />
-              </MoreGroup>
+              <ul className="workshop__points">
+                {t.workshop.points.map((point) => (
+                  <li key={point.title}>
+                    <strong>{point.title}</strong>
+                    <span>{point.text}</span>
+                  </li>
+                ))}
+              </ul>
               <div className="map">
                 <iframe
                   className="map__frame"
@@ -327,6 +352,8 @@ export default function Landing({ lang }: { lang: Lang }) {
             </div>
             <WorkshopForm lang={lang} />
           </div>
+          </MoreText>
+          </MoreGroup>
         </div>
       </section>
 

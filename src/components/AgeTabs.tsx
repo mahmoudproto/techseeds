@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
-import { MoreText } from './More';
+import { MoreButton, MoreGroup, MoreText } from './More';
 import { MEDIA } from '@/lib/media';
 import { SITE, type Lang } from '@/lib/site-content';
 import { AGE_BANDS, TRACKS, type AgeBand } from '@/lib/tracks';
@@ -75,7 +75,9 @@ export default function AgeTabs({ lang }: { lang: Lang }) {
                 <img src={photo.src} alt={photo.alt[lang]} loading="lazy" width={732} height={555} />
               </div>
               <div className="track-card__body">
+                <MoreGroup>
                 <h3 className="track-card__name">{tr.name[lang]}</h3>
+                <MoreButton lang={lang} />
                 <MoreText>
                 <p className="track-card__text">{level.text[lang]}</p>
                 <p className="track-card__tools">
@@ -83,6 +85,7 @@ export default function AgeTabs({ lang }: { lang: Lang }) {
                   <span dir="ltr">{level.tools.join(' · ')}</span>
                 </p>
                 </MoreText>
+                </MoreGroup>
                 <Link className="track-card__more" href={`${base}/tracks/${tr.slug}`}>
                   {t.tracks.more}
                 </Link>

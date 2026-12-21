@@ -34,7 +34,7 @@ export interface SiteContent {
   team: Head & { text: string; roles: { title: string; text: string }[] };
   tracks: Head & { text: string; tabs: string; more: string; tools: string };
   how: Head & { sub: string; cta: string; steps: { n: string; title: string; text: string }[] };
-  workshop: Head & { text: string; points: { title: string; text: string }[]; place: string; address: string; mapTitle: string; mapOpen: string };
+  workshop: Head & { text: string; fold: { meetTitle: string; meetText: string; bookTitle: string; bookText: string }; points: { title: string; text: string }[]; place: string; address: string; mapTitle: string; mapOpen: string };
   projects: Head & { text: string; note: string; items: { track: string; title: string; text: string; tint: Tinted['tint']; img?: ProjectShot }[] };
   classes: Head & { sub: string; hint: string; prev: string; next: string; photo: string; of: string };
   reviews: Head & { sub: string; hint: string; parent: string; items: { name: string; text: string }[] };
@@ -121,7 +121,7 @@ const ar: SiteContent = {
     title: 'كل سن له مساراته ومحتوى مناسب ليه',
     text: 'اختاروا الفئة العمرية لطفلكم علشان تتعرفوا على المسارات المناسبة ليه. كل مجموعة بتتعلم بمحتوى وأدوات تناسب مرحلتها.',
     tabs: 'اختر سن طفلك',
-    more: 'اعرف أكثر عن المسار',
+    more: 'تفاصيل المسار',
     tools: 'الأدوات',
   },
   how: {
@@ -132,7 +132,7 @@ const ar: SiteContent = {
     steps: [
       { n: '1', title: 'اختبار تحديد المستوى', text: 'اختبار مجاني قصير، مدته حوالي 10 دقائق. وللأطفال الأصغر سنًا، ممكن نعمل مقابلة قصيرة.' },
       { n: '2', title: 'اختيار المسار', text: 'بنرشّح المسار والمستوى المناسبين لسن الطفل واهتماماته ونتيجة الاختبار.' },
-      { n: '3', title: 'التعلّم بالتجربة', text: '6 سيشنز حضورية في الشهر، مدة كل سيشن 3 ساعات، يومي الجمعة والسبت.' },
+      { n: '3', title: 'التعلم العملي', text: '6 سيشنز حضورية في الشهر، مدة كل سيشن 3 ساعات، يومي الجمعة والسبت.' },
       { n: '4', title: 'المشروع والمتابعة', text: 'الطفل بيعرض المشروع اللي بناه بنفسه، وبتوصلكم 3 تقارير متابعة خلال الشهر.' },
     ],
   },
@@ -140,6 +140,12 @@ const ar: SiteContent = {
     kicker: 'لأولياء الأمور فقط',
     title: 'تعالوا نتعرّف يوم الأحد',
     text: 'كل يوم أحد بنستضيف ورشة مجانية لأولياء الأمور في ⁨Hive Co‑working Space⁩.',
+    fold: {
+      meetTitle: 'تعالوا نتعرف يوم الأحد',
+      meetText: 'كل يوم أحد نستضيف ورشة مجانية لأولياء الأمور في هايف كوركينج سبيس',
+      bookTitle: 'احجزوا مكانكم في ورشة',
+      bookText: 'هنبعت لكم رسالة على الواتساب لتأكيد الحجز والموعد',
+    },
     points: [
       { title: 'مجانية ومن غير التزام', text: 'اتعرفوا على طريقة التعليم عندنا قبل ما تقرروا تبدأوا.' },
       { title: 'اتعرفوا على المكان والمدرّبين', text: 'شوفوا مكان الدراسة وقابلوا فريق التدريس.' },
@@ -339,7 +345,7 @@ const en: SiteContent = {
     title: 'Every age has its own tracks and content',
     text: 'Choose your child\'s age group to see the tracks that suit them. Each group learns with content and tools made for its stage.',
     tabs: 'Choose your child\'s age',
-    more: 'Learn more about this track',
+    more: 'Track details',
     tools: 'Tools',
   },
   how: {
@@ -350,7 +356,7 @@ const en: SiteContent = {
     steps: [
       { n: '1', title: 'Placement test', text: 'A short free test, about 10 minutes.' },
       { n: '2', title: 'Choose a track', text: 'We suggest the track that fits their age and interests.' },
-      { n: '3', title: 'Learn by doing', text: '6 in-person sessions, 3 hours each.' },
+      { n: '3', title: 'Hands-on learning', text: '6 in-person sessions, 3 hours each.' },
       { n: '4', title: 'Project and follow-up', text: 'They present their own project, and you get three reports.' },
     ],
   },
@@ -358,6 +364,12 @@ const en: SiteContent = {
     kicker: 'For parents only',
     title: 'Come and meet us on Sunday',
     text: 'Every Sunday we host a free workshop for parents: our method, how we will help your child, and your role at home.',
+    fold: {
+      meetTitle: 'Come and meet us on Sunday',
+      meetText: 'Every Sunday we host a free workshop for parents at Hive Co-working Space',
+      bookTitle: 'Book your place at a workshop',
+      bookText: 'We’ll send you a WhatsApp message to confirm your booking and time',
+    },
     points: [
       { title: 'Free, no commitment', text: 'See how we teach before you decide to start.' },
       { title: 'Meet the team and the place', text: 'See where classes happen and meet the teaching team.' },
