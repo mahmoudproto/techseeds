@@ -34,7 +34,7 @@ export interface SiteContent {
   team: Head & { text: string; roles: { title: string; text: string }[] };
   tracks: Head & { text: string; tabs: string; more: string; tools: string };
   how: Head & { sub: string; cta: string; steps: { n: string; title: string; text: string }[] };
-  workshop: Head & { text: string; fold: { meetTitle: string; meetText: string; bookTitle: string; bookText: string }; points: { title: string; text: string }[]; place: string; address: string; mapTitle: string; mapOpen: string };
+  workshop: Head & { text: string; fold: { meetTitle: string; meetText: string; bookTitle: string; bookText: string; more: string; less: string }; points: { title: string; text: string }[]; place: string; address: string; mapTitle: string; mapOpen: string };
   projects: Head & { text: string; note: string; items: { track: string; title: string; text: string; tint: Tinted['tint']; img?: ProjectShot }[] };
   classes: Head & { sub: string; hint: string; prev: string; next: string; photo: string; of: string };
   reviews: Head & { sub: string; hint: string; parent: string; items: { name: string; text: string }[] };
@@ -143,8 +143,10 @@ const ar: SiteContent = {
     fold: {
       meetTitle: 'تعالوا نتعرف يوم الأحد',
       meetText: 'كل يوم أحد نستضيف ورشة مجانية لأولياء الأمور في هايف كوركينج سبيس',
-      bookTitle: 'احجزوا مكانكم في ورشة',
+      bookTitle: 'احجزوا مكانكم في الورشة',
       bookText: 'هنبعت لكم رسالة على الواتساب لتأكيد الحجز والموعد',
+      more: 'شوفوا التفاصيل واحجزوا',
+      less: 'إخفاء التفاصيل',
     },
     points: [
       { title: 'مجانية ومن غير التزام', text: 'اتعرفوا على طريقة التعليم عندنا قبل ما تقرروا تبدأوا.' },
@@ -369,6 +371,8 @@ const en: SiteContent = {
       meetText: 'Every Sunday we host a free workshop for parents at Hive Co-working Space',
       bookTitle: 'Book your place at a workshop',
       bookText: 'We’ll send you a WhatsApp message to confirm your booking and time',
+      more: 'See the details and book',
+      less: 'Hide details',
     },
     points: [
       { title: 'Free, no commitment', text: 'See how we teach before you decide to start.' },

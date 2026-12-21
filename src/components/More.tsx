@@ -1,15 +1,15 @@
 'use client';
 
 import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
 
 /**
  * "Read more": longer descriptions stay folded until a visitor asks for them, so the
  * site shows less text at once. The text is still in the page for search engines.
  *
  * <MoreGroup> covers one section. Every <MoreText> inside it opens and closes together,
- * with the section's one <MoreButton>. Only one section is open at a time: opening one
- * folds any other, and the page is held still so the opened section doesn't jump.
+ * with its <MoreButton>. Cards in the same page section can stay open together; opening
+ * one in another section folds the open ones elsewhere, and the page is held still so
+ * the opened card doesn't jump.
  */
 
 const LABELS = {
@@ -19,59 +19,69 @@ const LABELS = {
 
 interface GroupState {
   open: boolean;
-  instant: boolean;
   id: string;
   toggle: (anchor: HTMLElement | null) => void;
 }
 
 const GroupContext = createContext<GroupState | null>(null);
 
-/** Every section on the page, so opening one can fold the others. */
-const groups = new Map<string, (instant: boolean) => void>();
+/** Every folding part on the page, so opening one can fold the ones in other sections. */
+const groups = new Map<string, () => void>();
+
+/**
+ * After something opens, if the opened item isn't fully in view (for example it sits at
+ * the bottom of the screen, or a section above it just folded), scroll it gently so its
+ * top shows just under the sticky header. Nothing moves if it's already in view.
+ */
+export function revealAfterOpen(item: Element | null) {
+  if (!item) return;
+  window.setTimeout(() => {
+    const rect = item.getBoundingClientRect();
+    const header = document.querySelector('.header')?.getBoundingClientRect().height ?? 70;
+    const top = header + 12;
+    const fits = rect.top >= top && rect.bottom <= window.innerHeight;
+    if (fits) return;
+    // Taller than the screen and its top already showing: leave it.
+    if (rect.top >= top && rect.top < window.innerHeight * 0.4) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: window.scrollY + rect.top - top, behavior: reduce ? 'auto' : 'smooth' });
+  }, 450);
+}
+
+/** The card or block a "Read more" belongs to, for scrolling it into view. */
+function itemOf(anchor: HTMLElement | null): Element | null {
+  return anchor?.closest('[data-more-item], .track-card, .why__card, .role, .founder, .s-head, .level, .skill, .jlevel') ?? anchor;
+}
 
 export function MoreGroup({ children }: { children: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
-  const [instant, setInstant] = useState(false);
 
   useEffect(() => {
-    groups.set(id, (now) => {
-      setInstant(now);
-      setOpen(false);
-    });
+    groups.set(id, () => setOpen(false));
     return () => {
       groups.delete(id);
     };
   }, [id]);
 
-  // A fold done in one step goes back to the smooth version straight after.
-  useEffect(() => {
-    if (!instant) return;
-    const frame = requestAnimationFrame(() => setInstant(false));
-    return () => cancelAnimationFrame(frame);
-  }, [instant]);
-
   function toggle(anchor: HTMLElement | null) {
     if (open) {
-      setInstant(false);
       setOpen(false);
       return;
     }
-    // Fold the other sections at once, then scroll by however much the page moved,
-    // so this section stays exactly where the visitor is looking.
-    const before = anchor?.getBoundingClientRect().top ?? 0;
-    flushSync(() => {
-      groups.forEach((close, other) => {
-        if (other !== id) close(true);
-      });
+    // Cards in the same page section stay open together; open ones in other sections fold.
+    const section = anchor?.closest('section') ?? null;
+    groups.forEach((close, other) => {
+      if (other === id) return;
+      const el = document.querySelector(`[data-more="${other}"]`);
+      if (section && el?.closest('section') === section) return;
+      close();
     });
-    const after = anchor?.getBoundingClientRect().top ?? 0;
-    if (after !== before) window.scrollBy(0, after - before);
-    setInstant(false);
     setOpen(true);
+    revealAfterOpen(itemOf(anchor));
   }
 
-  return <GroupContext.Provider value={{ open, instant, id, toggle }}>{children}</GroupContext.Provider>;
+  return <GroupContext.Provider value={{ open, id, toggle }}>{children}</GroupContext.Provider>;
 }
 
 export function MoreText({
@@ -88,8 +98,8 @@ export function MoreText({
   const open = group?.open ?? true;
   return (
     <Tag
-      className={`more${open ? ' more--open' : ''}${group?.instant ? ' more--instant' : ''}${className ? ` ${className}` : ''}`}
-      id={group ? `${group.id}-text` : undefined}
+      className={`more${open ? ' more--open' : ''}${className ? ` ${className}` : ''}`}
+      data-more={group?.id}
       aria-hidden={open ? undefined : true}
       inert={!open}
     >
@@ -98,26 +108,48 @@ export function MoreText({
   );
 }
 
-/** A whole card that opens and closes its section when tapped, with the same arrow. */
-export function MoreToggle({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * A card that unfolds: while closed, a tap anywhere on it opens it; a green line with a
+ * gently bobbing arrow under it says so. Open, the line reads "hide" and the arrow points up.
+ */
+export function MoreCard({
+  children,
+  className,
+  more,
+  less,
+}: {
+  children: ReactNode;
+  className?: string;
+  more: string;
+  less: string;
+}) {
   const group = useContext(GroupContext);
   const ref = useRef<HTMLButtonElement>(null);
   if (!group) return null;
+  const { open, toggle } = group;
   return (
-    <button
-      ref={ref}
-      type="button"
-      className={`more-toggle${group.open ? ' more-toggle--open' : ''}${className ? ` ${className}` : ''}`}
-      aria-expanded={group.open}
-      onClick={() => group.toggle(ref.current)}
+    <div
+      className={`more-card${open ? ' more-card--open' : ''}${className ? ` ${className}` : ''}`}
+      data-more-item=""
+      onClick={open ? undefined : () => toggle(ref.current)}
     >
       {children}
-      <span className="more-toggle__arrow" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <button
+        ref={ref}
+        type="button"
+        className="more-line"
+        aria-expanded={open}
+        onClick={(event) => {
+          event.stopPropagation();
+          toggle(ref.current);
+        }}
+      >
+        <span>{open ? less : more}</span>
+        <svg className="more-line__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 9l6 6 6-6" />
         </svg>
-      </span>
-    </button>
+      </button>
+    </div>
   );
 }
 

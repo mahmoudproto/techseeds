@@ -3279,3 +3279,103 @@ html[dir='ltr'] select.input {
     transition: none;
   }
 }
+
+/* Sunday workshop as one card that unfolds (Dec 21, v3): titles shown once; opening adds
+   the points and map under the first part and the form under the booking part. */
+.wcard {
+  display: grid;
+  gap: 22px 40px;
+  padding: 26px 22px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+  color: var(--navy);
+}
+
+.wcard:not(.more-card--open) {
+  cursor: pointer;
+}
+
+.wcard__part {
+  min-width: 0;
+}
+
+.wcard__title {
+  margin: 0;
+}
+
+.wcard__title--book {
+  font-family: var(--font-head);
+  font-size: clamp(20px, 2.2vw, 24px);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.wcard__text {
+  margin: 8px 0 0;
+  color: var(--body);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.wcard .ws-form {
+  margin-top: 16px;
+  box-shadow: none;
+}
+
+.more-line {
+  grid-column: 1 / -1;
+  justify-self: center;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  color: var(--green-dark);
+  font: inherit;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.more-line__arrow {
+  animation: more-bob 1.6s ease-in-out infinite;
+}
+
+.more-card--open .more-line__arrow {
+  transform: rotate(180deg);
+  animation: none;
+}
+
+@keyframes more-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.more-line:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+@media (min-width: 900px) {
+  .wcard {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    padding: 30px 34px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .more-line__arrow {
+    animation: none;
+  }
+}

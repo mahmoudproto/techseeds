@@ -48,7 +48,7 @@ function nextSundays(locale: string, word: string) {
   return out;
 }
 
-export default function WorkshopForm({ lang }: { lang: Lang }) {
+export default function WorkshopForm({ lang, hideHead = false }: { lang: Lang; hideHead?: boolean }) {
   const t = TEXT[lang];
   const sundays = useMemo(() => nextSundays(t.locale, t.sunday), [t.locale, t.sunday]);
   const [parentName, setParentName] = useState('');
@@ -98,10 +98,12 @@ export default function WorkshopForm({ lang }: { lang: Lang }) {
 
   return (
     <form className="card form ws-form" onSubmit={submit} noValidate>
-      <div className="ws-form__head">
-        <strong>{t.title}</strong>
-        <span>{t.sub}</span>
-      </div>
+      {!hideHead && (
+        <div className="ws-form__head">
+          <strong>{t.title}</strong>
+          <span>{t.sub}</span>
+        </div>
+      )}
       <label className="field">
         <span className="field__label">{t.name}</span>
         <input className="input" type="text" value={parentName} onChange={(e) => setParentName(e.target.value)} maxLength={60} autoComplete="name" placeholder={t.namePh} />

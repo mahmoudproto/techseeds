@@ -12,7 +12,7 @@ import { Sparkle, Squiggle } from './Doodles';
 import Faq from './Faq';
 import Icon from './LandingIcon';
 import ChallengeIcon from './challenge/ChallengeIcon';
-import { MoreButton, MoreGroup, MoreText, MoreToggle } from './More';
+import { MoreButton, MoreCard, MoreGroup, MoreText } from './More';
 import PhotoDeck from './PhotoDeck';
 import Reveal from './Reveal';
 import WorkshopForm from './WorkshopForm';
@@ -306,53 +306,49 @@ export default function Landing({ lang }: { lang: Lang }) {
       <section className="section section--blue" id="workshop">
         <div className="wrap">
           <MoreGroup>
-          <MoreToggle className="wfold">
-            <span className="wfold__side">
-              <strong>{t.workshop.fold.meetTitle}</strong>
-              <span>{t.workshop.fold.meetText}</span>
-            </span>
-            <span className="wfold__side wfold__side--book">
-              <strong>{t.workshop.fold.bookTitle}</strong>
-              <span>{t.workshop.fold.bookText}</span>
-            </span>
-          </MoreToggle>
-          <MoreText>
-          <div className="workshop">
-            <div className="workshop__copy">
-              <h2 className="h2">{t.workshop.title}</h2>
-              <p className="s-head__text">{t.workshop.text}</p>
-              <ul className="workshop__points">
-                {t.workshop.points.map((point) => (
-                  <li key={point.title}>
-                    <strong>{point.title}</strong>
-                    <span>{point.text}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="map">
-                <iframe
-                  className="map__frame"
-                  title={t.workshop.mapTitle}
-                  src={`https://www.google.com/maps?q=${LOCATION.lat},${LOCATION.lng}&z=17&hl=${lang}&output=embed`}
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <a className="map__open" href={LOCATION.mapsLink} target="_blank" rel="noopener noreferrer">
-                  {t.workshop.mapOpen}
-                </a>
+            <MoreCard className="wcard" more={t.workshop.fold.more} less={t.workshop.fold.less}>
+              <div className="wcard__part">
+                <h2 className="h2 wcard__title">{t.workshop.fold.meetTitle}</h2>
+                <p className="wcard__text">{t.workshop.fold.meetText}</p>
+                <MoreText>
+                  <ul className="workshop__points">
+                    {t.workshop.points.map((point) => (
+                      <li key={point.title}>
+                        <strong>{point.title}</strong>
+                        <span>{point.text}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="map">
+                    <iframe
+                      className="map__frame"
+                      title={t.workshop.mapTitle}
+                      src={`https://www.google.com/maps?q=${LOCATION.lat},${LOCATION.lng}&z=17&hl=${lang}&output=embed`}
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                    />
+                    <a className="map__open" href={LOCATION.mapsLink} target="_blank" rel="noopener noreferrer">
+                      {t.workshop.mapOpen}
+                    </a>
+                  </div>
+                  <p className="address">
+                    <span className="address__pin" aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#d99a00" strokeWidth="2"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+                    </span>
+                    <span>
+                      <span className="tag" dir="ltr">{t.workshop.place}</span> {t.workshop.address}
+                    </span>
+                  </p>
+                </MoreText>
               </div>
-              <p className="address">
-                <span className="address__pin" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#d99a00" strokeWidth="2"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
-                </span>
-                <span>
-                  <span className="tag" dir="ltr">{t.workshop.place}</span> {t.workshop.address}
-                </span>
-              </p>
-            </div>
-            <WorkshopForm lang={lang} />
-          </div>
-          </MoreText>
+              <div className="wcard__part">
+                <h3 className="wcard__title wcard__title--book">{t.workshop.fold.bookTitle}</h3>
+                <p className="wcard__text">{t.workshop.fold.bookText}</p>
+                <MoreText>
+                  <WorkshopForm lang={lang} hideHead />
+                </MoreText>
+              </div>
+            </MoreCard>
           </MoreGroup>
         </div>
       </section>
