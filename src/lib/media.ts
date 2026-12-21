@@ -86,7 +86,7 @@ export const MEDIA = {
     cyber: {
       // Made in Figma's image maker (Dec 2026), in the same 3D style as the AI and programming pictures.
       src: local('track-cyber-v3'),
-      alt: { ar: 'درع أمان عليه قفل مضيء، وروبوت صغير بعدسة مكبرة، وشاشات دخول وشبكة وبصمة', en: 'A glowing padlock shield, a small robot with a magnifying glass, and screens for a login, a network and a fingerprint' },
+      alt: { ar: 'درع أمان عليه قفل مضيء، وحواليه شاشات دخول وشبكة وبصمة ومفتاح', en: 'A glowing padlock shield with screens for a login, a network and a fingerprint, and a key' },
     },
   },
   // Real photos of hands and objects for the track page cards (no particular child).
