@@ -3496,3 +3496,31 @@ html[dir='ltr'] select.input {
     transition: none;
   }
 }
+
+/* Why-us cards (follow-up, workshop, guarantee): Read more sits beside the title, so the
+   closed card is one row */
+.why__card .icard__head {
+  width: 100%;
+}
+
+.why__card .icard__head strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.why__card .icard__head .more-btn {
+  flex: none;
+  align-self: center;
+  margin: 0;
+  padding: 4px 0;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.why__card {
+  gap: 4px;
+}
+
+.why__card .more--open {
+  margin-top: 6px;
+}

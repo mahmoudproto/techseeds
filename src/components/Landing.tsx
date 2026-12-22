@@ -185,9 +185,9 @@ export default function Landing({ lang }: { lang: Lang }) {
                   <span className="icard__head">
                     <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
                     <strong>{w.title}</strong>
+                    <MoreButton lang={lang} />
                   </span>
                   <MoreText as="span" className="icard__text">{w.text}</MoreText>
-                  <MoreButton lang={lang} />
                 </MoreGroup>
               </li>
             ))}
