@@ -3571,3 +3571,32 @@ html[dir='ltr'] select.input {
 .skill .more--open {
   margin-top: 4px;
 }
+
+/* Dec 22 corrections */
+/* Follow-up and workshop cards open with a tap anywhere on the card */
+.more-tap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  cursor: pointer;
+}
+
+/* Read more right after the first sentence, on the same line */
+.more-btn--inline {
+  display: inline-flex;
+  margin: 0;
+  padding: 0 2px;
+  vertical-align: baseline;
+  font-size: 0.92em;
+}
+
+.more-btn--inline svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* Instructor and assistant cards: full text, no Read more */
+.role p {
+  margin: 8px 0 0;
+}

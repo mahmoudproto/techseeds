@@ -199,7 +199,29 @@ export function MoreCard({
   );
 }
 
-export function MoreButton({ lang }: { lang: 'ar' | 'en' }) {
+/**
+ * Makes a whole card open and close its Read more when tapped anywhere (the card's own
+ * Read more button still works by itself). `off` leaves the card as a plain card.
+ */
+export function MoreTap({ children, off = false }: { children: ReactNode; off?: boolean }) {
+  const group = useContext(GroupContext);
+  const ref = useRef<HTMLDivElement>(null);
+  if (!group || off) return <>{children}</>;
+  return (
+    <div
+      ref={ref}
+      className="more-tap"
+      onClick={(event) => {
+        if ((event.target as Element).closest('button, a')) return;
+        group.toggle(ref.current);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function MoreButton({ lang, inline = false }: { lang: 'ar' | 'en'; inline?: boolean }) {
   const group = useContext(GroupContext);
   const ref = useRef<HTMLButtonElement>(null);
   if (!group) return null;
@@ -208,7 +230,7 @@ export function MoreButton({ lang }: { lang: 'ar' | 'en' }) {
     <button
       ref={ref}
       type="button"
-      className={`more-btn${group.open ? ' more-btn--open' : ''}`}
+      className={`more-btn${group.open ? ' more-btn--open' : ''}${inline ? ' more-btn--inline' : ''}`}
       aria-expanded={group.open}
       onClick={() => group.toggle(ref.current)}
     >

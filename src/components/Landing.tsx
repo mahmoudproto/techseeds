@@ -12,7 +12,7 @@ import { Sparkle, Squiggle } from './Doodles';
 import Faq from './Faq';
 import Icon from './LandingIcon';
 import ChallengeIcon from './challenge/ChallengeIcon';
-import { MoreButton, MoreCard, MoreGroup, MoreText } from './More';
+import { MoreButton, MoreCard, MoreGroup, MoreTap, MoreText } from './More';
 import PhotoDeck from './PhotoDeck';
 import Reveal from './Reveal';
 import WorkshopForm from './WorkshopForm';
@@ -39,9 +39,10 @@ function FirstThenMore({ text, lang, className }: { text: string; lang: Lang; cl
   if (!rest) return <p className={className}>{text}</p>;
   return (
     <MoreGroup>
-      <p className={className}>{first}</p>
+      <p className={className}>
+        {first} <MoreButton lang={lang} inline />
+      </p>
       <MoreText><p className={className}>{rest}</p></MoreText>
-      <MoreButton lang={lang} />
     </MoreGroup>
   );
 }
@@ -168,14 +169,8 @@ export default function Landing({ lang }: { lang: Lang }) {
                 <FirstThenMore text={t.why.text} lang={lang} className="s-head__text" />
               </div>
               <figure className="founder">
-                <MoreGroup>
-                  <figcaption className="founder__label mhead">
-                    <span>{t.why.founder.title}</span>
-                    <MoreButton lang={lang} />
-                  </figcaption>
-                  <p className="founder__quote">{splitFirst(t.why.founder.quote)[0]}</p>
-                  <MoreText><p className="founder__quote">{splitFirst(t.why.founder.quote)[1]}</p></MoreText>
-                </MoreGroup>
+                <figcaption className="founder__label">{t.why.founder.title}</figcaption>
+                <FirstThenMore text={t.why.founder.quote} lang={lang} className="founder__quote" />
                 {t.why.founder.name && <p className="founder__name">{t.why.founder.name}</p>}
               </figure>
             </div>
@@ -188,12 +183,14 @@ export default function Landing({ lang }: { lang: Lang }) {
             {t.why.items.map((w) => (
               <li className={`why__card${w.icon === 'guarantee' ? ' why__card--guarantee' : ''}`} key={w.title}>
                 <MoreGroup>
-                  <span className="icard__head">
-                    <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
-                    <strong>{w.title}</strong>
-                    <MoreButton lang={lang} />
-                  </span>
-                  <MoreText as="span" className="icard__text">{w.text}</MoreText>
+                  <MoreTap off={w.icon === 'guarantee'}>
+                    <span className="icard__head">
+                      <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
+                      <strong>{w.title}</strong>
+                      <MoreButton lang={lang} />
+                    </span>
+                    <MoreText as="span" className="icard__text">{w.text}</MoreText>
+                  </MoreTap>
                 </MoreGroup>
               </li>
             ))}
@@ -213,16 +210,13 @@ export default function Landing({ lang }: { lang: Lang }) {
             <div className="roles">
               {t.team.roles.map((r, i) => (
                 <div className="role" key={r.title}>
-                  <MoreGroup>
-                    <span className="icard__head">
-                      <span className={`role__badge role__badge--${i === 0 ? 'green' : 'yellow'}`} aria-hidden="true">
-                        <Icon name={i === 0 ? 'board' : 'hands'} color={i === 0 ? '#2fa84f' : '#d99a00'} />
-                      </span>
-                      <strong>{r.title}</strong>
-                      <MoreButton lang={lang} />
+                  <span className="icard__head">
+                    <span className={`role__badge role__badge--${i === 0 ? 'green' : 'yellow'}`} aria-hidden="true">
+                      <Icon name={i === 0 ? 'board' : 'hands'} color={i === 0 ? '#2fa84f' : '#d99a00'} />
                     </span>
-                    <MoreText><p>{r.text}</p></MoreText>
-                  </MoreGroup>
+                    <strong>{r.title}</strong>
+                  </span>
+                  <p>{r.text}</p>
                 </div>
               ))}
             </div>
