@@ -40,9 +40,13 @@ function FirstThenMore({ text, lang, className }: { text: string; lang: Lang; cl
   return (
     <MoreGroup>
       <p className={className}>
-        {first} <MoreButton lang={lang} inline />
+        {first} <MoreButton lang={lang} inline when="closed" />
       </p>
-      <MoreText><p className={className}>{rest}</p></MoreText>
+      <MoreText>
+        <p className={className}>
+          {rest} <MoreButton lang={lang} inline when="open" />
+        </p>
+      </MoreText>
     </MoreGroup>
   );
 }

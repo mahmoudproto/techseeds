@@ -221,10 +221,21 @@ export function MoreTap({ children, off = false }: { children: ReactNode; off?: 
   );
 }
 
-export function MoreButton({ lang, inline = false }: { lang: 'ar' | 'en'; inline?: boolean }) {
+export function MoreButton({
+  lang,
+  inline = false,
+  when,
+}: {
+  lang: 'ar' | 'en';
+  inline?: boolean;
+  /** Show this button only while closed, or only while open (so it can sit in two places). */
+  when?: 'closed' | 'open';
+}) {
   const group = useContext(GroupContext);
   const ref = useRef<HTMLButtonElement>(null);
   if (!group) return null;
+  if (when === 'closed' && group.open) return null;
+  if (when === 'open' && !group.open) return null;
   const text = LABELS[lang];
   return (
     <button
