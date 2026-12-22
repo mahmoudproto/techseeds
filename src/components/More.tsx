@@ -53,6 +53,36 @@ function itemOf(anchor: HTMLElement | null): Element | null {
   return anchor?.closest('[data-more-item], .track-card, .why__card, .role, .founder, .s-head, .hero__copy, .step, .level, .skill, .jlevel') ?? anchor;
 }
 
+/** Folds every open part that sits in another page section than `anchor`. */
+export function foldOtherSections(id: string, anchor: HTMLElement | null) {
+  const section = anchor?.closest('section') ?? null;
+  groups.forEach((close, other) => {
+    if (other === id) return;
+    const el = document.querySelector(`[data-more="${other}"]`);
+    if (section && el?.closest('section') === section) return;
+    close();
+  });
+}
+
+/**
+ * Lets a folding part that isn't a <MoreGroup> (the FAQ's "show all") join the rule:
+ * it folds when a part in another section opens. Put the returned id in data-more.
+ */
+export function useSectionFold(close: () => void): string {
+  const id = useId();
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+  useEffect(() => {
+    groups.set(id, () => closeRef.current());
+    return () => {
+      groups.delete(id);
+    };
+  }, [id]);
+  return id;
+}
+
 export function MoreGroup({ children }: { children: ReactNode }) {
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -70,13 +100,7 @@ export function MoreGroup({ children }: { children: ReactNode }) {
       return;
     }
     // Cards in the same page section stay open together; open ones in other sections fold.
-    const section = anchor?.closest('section') ?? null;
-    groups.forEach((close, other) => {
-      if (other === id) return;
-      const el = document.querySelector(`[data-more="${other}"]`);
-      if (section && el?.closest('section') === section) return;
-      close();
-    });
+    foldOtherSections(id, anchor);
     setOpen(true);
     // Bring the start of what opened into view: its first folded part (so a section
     // whose button sits at the end, like the steps, lands on the first step, not the last).
