@@ -3043,12 +3043,15 @@ html[dir='ltr'] select.input {
   white-space: nowrap;
 }
 
-.hero__title .hero__line:last-child {
+/* Every headline line stays on one row (so the title is always its 3 lines, never 4):
+   a long line shrinks a little on narrow screens instead of breaking in two. */
+.hero__title .hero__line {
+  white-space: nowrap;
   font-size: min(1em, 8.4vw);
 }
 
 @media (min-width: 960px) {
-  .hero__title .hero__line:last-child {
+  .hero__title .hero__line {
     font-size: min(1em, 3.5vw);
   }
 }
