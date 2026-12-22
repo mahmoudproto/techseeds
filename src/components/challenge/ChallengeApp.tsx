@@ -381,7 +381,7 @@ function TeacherDashboard({
           </button>
         </div>
       ) : !data ? (
-        <p className="ch-class__note" aria-busy="true">{tt.loading}</p>
+        <ClassSkeleton label={tt.loading} rows={Math.min(Math.max(account.kids.length, 3), 6)} />
       ) : account.kids.length === 0 ? (
         <p className="ch-class__note">{tt.empty}</p>
       ) : (
@@ -609,6 +609,8 @@ function KidCard({
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const [extra, setExtra] = useState<TeacherPoints[]>([]);
   const fromSheet = account.source === 'sheet';
+  // Until the sheet answers, a grey outline of the tracker shows instead of empty circles.
+  const [loaded, setLoaded] = useState(() => !fromSheet || Boolean(sample));
   const editable = canEdit(account);
   const dirty = Object.keys(pending).length > 0;
   const log = mergeLog(savedLog, pending);
@@ -620,7 +622,9 @@ function KidCard({
     if (!fromSheet) return;
     let live = true;
     remoteLoad({ login: account.phone, code: account.code }, { id: kid.id, family: kid.family } as ChallengeKid).then((result) => {
-      if (!live || result.status !== 'ok') return;
+      if (!live) return;
+      setLoaded(true);
+      if (result.status !== 'ok') return;
       setSavedLog(result.data.log);
       setExtra(result.data.extra ?? []);
       saveLog(storeId, kid.id, result.data.log);
@@ -717,6 +721,8 @@ function KidCard({
   const saved = savedPoints(log, today) + sumPoints(extra);
   const streak = currentStreak(log, today);
   const name = kid.name[lang];
+
+  if (!loaded) return <KidSkeleton lang={lang} name={name} box={account.role !== 'teacher'} save={editable} />;
 
   return (
     <section className="card ch-kid" aria-label={name}>
@@ -1009,6 +1015,63 @@ function About({ t, lang, today }: { t: ChallengeText; lang: Lang; today: string
       </figure>
       <p className="ch-about__accounts">{t.about.accounts}</p>
     </section>
+  );
+}
+
+/**
+ * A grey outline of one child's tracker (name, streak chip, day row, three rows of
+ * circles, the Save bar) with a soft shimmer, shown until the sheet's records arrive.
+ */
+function KidSkeleton({ lang, name, box, save }: { lang: Lang; name: string; box: boolean; save: boolean }) {
+  return (
+    <section className="card ch-kid ch-skel" aria-busy="true" aria-label={name}>
+      <span className="sr-only">{lang === 'ar' ? 'بنحمّل الأيام…' : 'Loading the days…'}</span>
+      <div className="ch-skel__head" aria-hidden="true">
+        <span className="ch-skel__bar ch-skel__bar--name" />
+        <span className="ch-skel__bar ch-skel__bar--chip" />
+        <span className="ch-skel__bar ch-skel__bar--saved" />
+      </div>
+      <div className={`ch-skel__grid${box ? ' ch-skel__grid--box' : ''}`} aria-hidden="true">
+        <span />
+        {Array.from({ length: 7 }, (_, i) => (
+          <span key={`d${i}`} className="ch-skel__bar ch-skel__bar--day" />
+        ))}
+        {box && <span className="ch-skel__box" />}
+        {[0, 1, 2].map((row) => (
+          <Fragment key={row}>
+            <span className="ch-skel__bar ch-skel__bar--rule" />
+            {Array.from({ length: 7 }, (_, i) => (
+              <span key={i} className="ch-skel__dot" />
+            ))}
+          </Fragment>
+        ))}
+      </div>
+      {save && (
+        <div className="ch-skel__save" aria-hidden="true">
+          <span className="ch-skel__bar ch-skel__bar--note" />
+          <span className="ch-skel__bar ch-skel__bar--btn" />
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The teacher's class list in grey, row for row, until the class's records arrive. */
+function ClassSkeleton({ label, rows }: { label: string; rows: number }) {
+  return (
+    <ul className="card ch-class ch-skel" aria-busy="true" aria-label={label}>
+      {Array.from({ length: rows }, (_, i) => (
+        <li key={i} aria-hidden="true">
+          <span className="ch-class__row ch-skel__row">
+            <span className="ch-skel__dot ch-skel__dot--small" />
+            <span className="ch-skel__bar ch-skel__bar--student" />
+            <span className="ch-skel__bar ch-skel__bar--num" />
+            <span className="ch-skel__bar ch-skel__bar--num" />
+            <span className="ch-skel__bar ch-skel__bar--num" />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
