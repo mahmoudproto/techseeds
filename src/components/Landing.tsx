@@ -168,8 +168,14 @@ export default function Landing({ lang }: { lang: Lang }) {
                 <FirstThenMore text={t.why.text} lang={lang} className="s-head__text" />
               </div>
               <figure className="founder">
-                <figcaption className="founder__label">{t.why.founder.title}</figcaption>
-                <FirstThenMore text={t.why.founder.quote} lang={lang} className="founder__quote" />
+                <MoreGroup>
+                  <figcaption className="founder__label mhead">
+                    <span>{t.why.founder.title}</span>
+                    <MoreButton lang={lang} />
+                  </figcaption>
+                  <p className="founder__quote">{splitFirst(t.why.founder.quote)[0]}</p>
+                  <MoreText><p className="founder__quote">{splitFirst(t.why.founder.quote)[1]}</p></MoreText>
+                </MoreGroup>
                 {t.why.founder.name && <p className="founder__name">{t.why.founder.name}</p>}
               </figure>
             </div>
@@ -213,9 +219,9 @@ export default function Landing({ lang }: { lang: Lang }) {
                         <Icon name={i === 0 ? 'board' : 'hands'} color={i === 0 ? '#2fa84f' : '#d99a00'} />
                       </span>
                       <strong>{r.title}</strong>
+                      <MoreButton lang={lang} />
                     </span>
                     <MoreText><p>{r.text}</p></MoreText>
-                    <MoreButton lang={lang} />
                   </MoreGroup>
                 </div>
               ))}

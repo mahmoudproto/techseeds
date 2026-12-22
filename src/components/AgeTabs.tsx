@@ -76,8 +76,10 @@ export default function AgeTabs({ lang }: { lang: Lang }) {
               </div>
               <div className="track-card__body">
                 <MoreGroup>
-                <h3 className="track-card__name">{tr.name[lang]}</h3>
-                <MoreButton lang={lang} />
+                <div className="mhead">
+                  <h3 className="track-card__name">{tr.name[lang]}</h3>
+                  <MoreButton lang={lang} />
+                </div>
                 <MoreText>
                 <p className="track-card__text">{level.text[lang]}</p>
                 <p className="track-card__tools">

@@ -3524,3 +3524,50 @@ html[dir='ltr'] select.input {
 .why__card .more--open {
   margin-top: 6px;
 }
+
+/* Every card's Read more sits on the title row, never on a row of its own */
+.mhead,
+.role .icard__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.mhead > :first-child,
+.role .icard__head strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.mhead > .level__age {
+  flex: none;
+  margin-inline-end: auto;
+}
+
+.mhead .more-btn,
+.role .icard__head .more-btn,
+.track-card .mhead .more-btn {
+  flex: none;
+  align-self: center;
+  margin: 0;
+  padding: 4px 0;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.track-card .mhead .track-card__name,
+.jlevel .mhead .jlevel__title {
+  margin: 0;
+}
+
+.founder__label.mhead span {
+  flex: 1;
+}
+
+.role .more--open,
+.level .more--open,
+.jlevel .more--open,
+.skill .more--open {
+  margin-top: 4px;
+}

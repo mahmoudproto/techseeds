@@ -96,15 +96,19 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
           <div className="s-head">
             <h2 className="h2">{track.short[lang]}</h2>
           </div>
-          <MoreGroup>
           <div className="levels">
             {AGE_BANDS.map((b) => {
               const level = track.levels[b.id];
               if (!level) return null;
               return (
                 <article className="level" key={b.id}>
-                  <span className="level__age">{b.label[lang]}</span>
+                  <MoreGroup>
+                  <div className="mhead">
+                    <span className="level__age">{b.label[lang]}</span>
+                    <MoreButton lang={lang} />
+                  </div>
                   <MoreText><p>{level.text[lang]}</p></MoreText>
+                  </MoreGroup>
                   <div>
                     <span className="level__label">{p.tools}</span>
                     <ul className="tags">
@@ -117,8 +121,6 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
               );
             })}
           </div>
-          <MoreButton lang={lang} />
-          </MoreGroup>
           {!track.levels.young && <p className="soon-note">{p.notTaught}</p>}
         </div>
       </section>
@@ -135,17 +137,19 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
           </div>
           <div>
             <h2 className="h2 h2--small">{p.skills}</h2>
-            <MoreGroup>
-              <ul className="skills">
-                {p.skillItems.map((sk) => (
-                  <li className="skill" key={sk.title}>
-                    <strong>{sk.title}</strong>
+            <ul className="skills">
+              {p.skillItems.map((sk) => (
+                <li className="skill" key={sk.title}>
+                  <MoreGroup>
+                    <span className="mhead">
+                      <strong>{sk.title}</strong>
+                      <MoreButton lang={lang} />
+                    </span>
                     <MoreText as="span">{sk.text}</MoreText>
-                  </li>
-                ))}
-              </ul>
-              <MoreButton lang={lang} />
-            </MoreGroup>
+                  </MoreGroup>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -156,7 +160,6 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
             <div className="s-head">
               <h2 className="h2" id="journey-title">{p.journey}</h2>
             </div>
-            <MoreGroup>
             {AGE_BANDS.flatMap((b) =>
               (track.journey[b.id] ?? []).map((j) => (
                 <div className="journey" key={`${b.id}-${j.heading.en}`}>
@@ -171,9 +174,14 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
                   <ol className="journey__levels">
                     {j.levels.map((lv, i) => (
                       <li className="jlevel" key={lv.title.en}>
+                        <MoreGroup>
                         <span className="jlevel__n">{p.level(i + 1)}</span>
-                        <h4 className="jlevel__title">{lv.title[lang]}</h4>
+                        <div className="mhead">
+                          <h4 className="jlevel__title">{lv.title[lang]}</h4>
+                          <MoreButton lang={lang} />
+                        </div>
                         <MoreText><p className="jlevel__text">{lv.text[lang]}</p></MoreText>
+                        </MoreGroup>
                         <p className="jlevel__project">
                           <strong>{p.finalProject}</strong> {lv.project[lang]}
                         </p>
@@ -184,8 +192,6 @@ export default function TrackPage({ track, lang }: { track: Track; lang: Lang })
                 </div>
               )),
             )}
-            <MoreButton lang={lang} />
-            </MoreGroup>
           </div>
         </section>
       )}
