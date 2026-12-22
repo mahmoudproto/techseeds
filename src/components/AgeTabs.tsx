@@ -77,7 +77,8 @@ export default function AgeTabs({ lang }: { lang: Lang }) {
               <div className="track-card__body">
                 <MoreGroup>
                 <h3 className="track-card__name">{tr.name[lang]}</h3>
-                <MoreButton lang={lang} />
+                {/* The text comes first: closed, it takes no room, so the button sits under the
+                    name; open, the button moves to the end of the text. */}
                 <MoreText>
                 <p className="track-card__text">{level.text[lang]}</p>
                 <p className="track-card__tools">
@@ -85,6 +86,7 @@ export default function AgeTabs({ lang }: { lang: Lang }) {
                   <span dir="ltr">{level.tools.join(' · ')}</span>
                 </p>
                 </MoreText>
+                <MoreButton lang={lang} />
                 </MoreGroup>
                 <Link className="track-card__more" href={`${base}/tracks/${tr.slug}`}>
                   {t.tracks.more}
