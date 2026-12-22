@@ -1558,7 +1558,11 @@
   /* Same left edge as the text inside the box: border 1.5px + padding 16px. */
   left: 17.5px;
   right: 52px;
+  /* Always left to right, like the code box itself: on the Arabic page the dots used to
+     line up from the right and jumped to the left when the eye button showed the code. */
+  direction: ltr;
   display: flex;
+  justify-content: flex-start;
   align-items: center;
   overflow: hidden;
   pointer-events: none;
