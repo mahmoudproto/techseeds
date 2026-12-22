@@ -10,10 +10,13 @@ const TIMEOUT_MS = 15000;
 const MARKS = new Set(['met', 'missed']);
 const RULES = ['bedtime', 'games', 'social'] as const;
 
-/** Spaces dropped; only letters and digits (Arabic digits too) kept; at most 40 characters. */
+/**
+ * Spaces dropped; letters and digits (Arabic digits too) plus _ - . allowed, so a login
+ * like test_parent works; at most 40 characters.
+ */
 function cleanLogin(value: unknown): string {
   const text = String(value ?? '').replace(/\s+/g, '');
-  return /^[\p{L}\p{N}]{1,40}$/u.test(text) ? text : '';
+  return /^[\p{L}\p{N}_.\-]{1,40}$/u.test(text) ? text : '';
 }
 
 function bad(error: string, status = 400) {
