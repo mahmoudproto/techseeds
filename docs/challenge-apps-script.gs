@@ -190,17 +190,36 @@ function toCell(mark) {
   return '';
 }
 
+/**
+ * One day's marks from a records row, or null when the row has none.
+ * If a child has more than one row for the same day (an old copy, or a row typed by hand),
+ * the row with the newest "آخر تعديل" time counts, so the last save always wins.
+ */
+function dayOf(r) {
+  const day = {};
+  RULES.forEach((rule, i) => {
+    const mark = toMark(r[5 + i]);
+    if (mark) day[rule] = mark;
+  });
+  return Object.keys(day).length ? day : null;
+}
+
+/** True when this row is at least as new as the one already kept for that day. */
+function newer(seen, key, stamp) {
+  return !(key in seen) || String(stamp) >= seen[key];
+}
+
 function loadLog(familyId, kidId) {
   const rows = records().getDataRange().getDisplayValues().slice(1);
   const log = {};
+  const seen = {};
   rows.forEach((r) => {
     if (r[1] !== familyId || r[2] !== kidId || !r[4]) return;
-    const day = {};
-    RULES.forEach((rule, i) => {
-      const mark = toMark(r[5 + i]);
-      if (mark) day[rule] = mark;
-    });
-    if (Object.keys(day).length) log[r[4]] = day;
+    if (!newer(seen, r[4], r[0])) return;
+    seen[r[4]] = String(r[0]);
+    const day = dayOf(r);
+    if (day) log[r[4]] = day;
+    else delete log[r[4]];
   });
   return log;
 }
@@ -209,16 +228,17 @@ function loadLog(familyId, kidId) {
 function loadAllLogs() {
   const rows = records().getDataRange().getDisplayValues().slice(1);
   const logs = {};
+  const seen = {};
   rows.forEach((r) => {
     if (!r[1] || !r[2] || !r[4]) return;
-    const day = {};
-    RULES.forEach((rule, i) => {
-      const mark = toMark(r[5 + i]);
-      if (mark) day[rule] = mark;
-    });
-    if (!Object.keys(day).length) return;
     const key = r[1] + '/' + r[2];
-    (logs[key] = logs[key] || {})[r[4]] = day;
+    const dayKey = key + '|' + r[4];
+    if (!newer(seen, dayKey, r[0])) return;
+    seen[dayKey] = String(r[0]);
+    const day = dayOf(r);
+    const log = (logs[key] = logs[key] || {});
+    if (day) log[r[4]] = day;
+    else delete log[r[4]];
   });
   return logs;
 }
@@ -281,24 +301,26 @@ function saveDay(kid, date, day) {
   lock.waitLock(10000);
   try {
     const rows = sheet.getDataRange().getDisplayValues();
-    let rowIndex = -1;
+    // Saving the same day again updates that day's row. If the day somehow has more than
+    // one row, every one of them gets the new marks, so an old copy can never win.
+    const matches = [];
     for (let i = 1; i < rows.length; i += 1) {
-      if (rows[i][1] === familyId && rows[i][2] === kid.id && rows[i][4] === date) {
-        rowIndex = i + 1;
-        break;
-      }
+      if (rows[i][1] === familyId && rows[i][2] === kid.id && rows[i][4] === date) matches.push(i + 1);
     }
-    if (rowIndex === -1) {
+    if (!matches.length) {
       // First row with nothing in the date column (column I holds a formula for every row).
       const dates = sheet.getRange('E:E').getDisplayValues();
-      rowIndex = dates.findIndex((d, i) => i > 0 && !d[0]) + 1;
+      let rowIndex = dates.findIndex((d, i) => i > 0 && !d[0]) + 1;
       if (rowIndex === 0) rowIndex = dates.length + 1;
+      matches.push(rowIndex);
     }
     const now = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm');
     const values = [now, familyId, kid.id, kid.name.ar, date].concat(RULES.map((r) => toCell(day[r])));
-    const range = sheet.getRange(rowIndex, 1, 1, values.length);
-    range.setNumberFormat('@'); // plain text, so dates stay as typed
-    range.setValues([values]);
+    matches.forEach((rowIndex) => {
+      const range = sheet.getRange(rowIndex, 1, 1, values.length);
+      range.setNumberFormat('@'); // plain text, so dates stay as typed
+      range.setValues([values]);
+    });
   } finally {
     lock.releaseLock();
   }
