@@ -187,7 +187,7 @@ export default function Landing({ lang }: { lang: Lang }) {
             {t.why.items.map((w) => (
               <li className={`why__card${w.icon === 'guarantee' ? ' why__card--guarantee' : ''}`} key={w.title}>
                 <MoreGroup>
-                  <MoreTap off={w.icon === 'guarantee'}>
+                  <MoreTap>
                     <span className="icard__head">
                       <span className={`tint tint--${w.tint}`}><Icon name={w.icon} color={w.icon === 'guarantee' ? '#ffffff' : w.color} /></span>
                       <strong>{w.title}</strong>
