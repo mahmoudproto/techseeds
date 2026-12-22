@@ -38,7 +38,7 @@ export interface SiteContent {
   projects: Head & { text: string; note: string; items: { track: string; title: string; text: string; tint: Tinted['tint']; img?: ProjectShot }[] };
   classes: Head & { sub: string; hint: string; prev: string; next: string; photo: string; of: string };
   reviews: Head & { sub: string; hint: string; parent: string; parentFemale: string; items: { name: string; text: string; female?: boolean }[] };
-  faq: Head & { items: { q: string; a: string }[] };
+  faq: Head & { items: { q: string; a: string }[]; showAll: (n: number) => string; showLess: string };
   final: { title: string; text: string; cta: string; whatsapp: string };
   next: { starts: string; seats: (n: number) => string; locale: string };
   trackPage: {
@@ -199,6 +199,8 @@ const ar: SiteContent = {
   faq: {
     kicker: 'أسئلة شائعة',
     title: 'كل اللي محتاجين تعرفوه قبل ما تبدأوا',
+    showAll: (n) => `عرض كل الأسئلة (${n})`,
+    showLess: 'عرض أقل',
     items: [
       { q: 'إزاي أسجّل طفلي؟', a: 'ابدأوا باختبار تحديد المستوى المجاني على الموقع. الاختبار حوالي 10 دقائق، وللأطفال الأصغر ممكن نعمل مقابلة قصيرة. بعد كده نتواصل معاكم على واتساب ونرشّح المسار والمجموعة المناسبة.' },
       { q: 'هل طفل عنده 6 سنين بيدرس مع طالب عنده 18 سنة؟', a: 'لأ. المجموعات متقسمة حسب السن: من 6 إلى 9 سنين، ومن 10 إلى 13 سنة، ومن 14 إلى 18 سنة، وكل فئة ليها محتوى وأدوات مناسبة.' },
@@ -419,6 +421,8 @@ const en: SiteContent = {
   faq: {
     kicker: 'FAQ',
     title: 'What to know before you start',
+    showAll: (n) => `Show all questions (${n})`,
+    showLess: 'Show less',
     items: [
       { q: 'How do I sign my child up?', a: 'Start with the free placement test on this site (younger children have a short chat instead). We then message you on WhatsApp with the right track and group.' },
       { q: 'Does a 6-year-old study with an 18-year-old?', a: 'No. Every track is split into three age groups: 6 to 9, 10 to 13 and 14 to 18, each with its own content and tools.' },

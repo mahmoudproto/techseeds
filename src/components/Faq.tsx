@@ -3,13 +3,18 @@
 import { useId, useRef, useState } from 'react';
 import { revealAfterOpen } from './More';
 
+/** How many questions show before "show all". */
+const SHOWN = 3;
+
 /**
  * FAQ list: each answer slides open and closed, one at a time. The first one starts open.
  * Opening a question closes the one that was open; if the new one isn't fully in view
- * afterwards, the page scrolls gently to show it.
+ * afterwards, the page scrolls gently to show it. Only the first three questions show
+ * at first; a green line with a bobbing arrow unfolds the rest.
  */
-export default function Faq({ items }: { items: { q: string; a: string }[] }) {
+export default function Faq({ items, more, less }: { items: { q: string; a: string }[]; more: string; less: string }) {
   const [open, setOpen] = useState<number[]>([0]);
+  const [all, setAll] = useState(false);
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -22,9 +27,17 @@ export default function Faq({ items }: { items: { q: string; a: string }[] }) {
     revealAfterOpen(buttons.current[i]?.closest('.faq__item') ?? null);
   }
 
-  return (
-    <div className="faq">
-      {items.map((item, i) => {
+  function toggleAll() {
+    if (all) {
+      setAll(false);
+      setOpen((cur) => cur.filter((i) => i < SHOWN));
+      return;
+    }
+    setAll(true);
+    revealAfterOpen(buttons.current[SHOWN]?.closest('.faq__item') ?? null, 750);
+  }
+
+  function renderItem(item: { q: string; a: string }, i: number) {
         const on = open.includes(i);
         return (
           <div className={`faq__item${on ? ' faq__item--open' : ''}`} key={item.q}>
@@ -50,7 +63,25 @@ export default function Faq({ items }: { items: { q: string; a: string }[] }) {
             </div>
           </div>
         );
-      })}
+  }
+
+  const rest = items.slice(SHOWN);
+  return (
+    <div className="faq">
+      {items.slice(0, SHOWN).map((item, i) => renderItem(item, i))}
+      {rest.length > 0 && (
+        <>
+          <div className={`faq__rest${all ? ' faq__rest--open' : ''}`} inert={!all} aria-hidden={all ? undefined : true}>
+            <div className="faq__rest-inner">{rest.map((item, i) => renderItem(item, i + SHOWN))}</div>
+          </div>
+          <button type="button" className={`more-line faq__all${all ? ' faq__all--open' : ''}`} aria-expanded={all} onClick={toggleAll}>
+            <span>{all ? less : more}</span>
+            <svg className="more-line__arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </button>
+        </>
+      )}
     </div>
   );
 }

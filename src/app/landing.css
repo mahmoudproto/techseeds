@@ -3451,3 +3451,48 @@ html[dir='ltr'] select.input {
     transition: none;
   }
 }
+
+/* FAQ: the first three questions show; the rest unfold under them, slowly, like the Sunday card */
+.faq__rest {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.7s cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 0.45s ease;
+}
+
+.faq__rest--open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.7s cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 0.5s ease 0.2s;
+}
+
+.faq__rest-inner {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.faq__rest:not(.faq__rest--open) {
+  margin-top: -10px;
+}
+
+.faq__all {
+  margin-top: 4px;
+}
+
+.faq__all--open .more-line__arrow {
+  transform: rotate(180deg);
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq__rest,
+  .faq__rest--open {
+    transition: none;
+  }
+}

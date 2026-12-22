@@ -306,7 +306,7 @@ export default function Landing({ lang }: { lang: Lang }) {
       <section className="section" id="faq">
         <div className="wrap wrap--narrow">
           <Head title={t.faq.title} center />
-          <Faq items={t.faq.items} />
+          <Faq items={t.faq.items} more={t.faq.showAll(t.faq.items.length)} less={t.faq.showLess} />
         </div>
       </section>
 
